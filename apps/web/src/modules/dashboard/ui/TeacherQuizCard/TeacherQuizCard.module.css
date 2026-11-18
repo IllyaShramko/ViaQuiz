@@ -22,6 +22,7 @@
   position: relative;
   overflow: hidden;
   background: var(--color-bg-surface, #1a1a26);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .teacher-quiz-card__cover-img {
@@ -42,17 +43,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.4s ease;
-}
-
-.teacher-quiz-card:hover .teacher-quiz-card__cover-fallback {
-  transform: scale(1.03);
+  background: linear-gradient(
+    135deg,
+    rgba(134, 59, 255, 0.09) 0%,
+    rgba(26, 26, 38, 0.94) 100%
+  );
 }
 
 .teacher-quiz-card__logo-icon {
-  width: 48px;
-  height: 48px;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--color-text-secondary, #9090a8);
+  opacity: 0.14;
+  transition:
+    opacity var(--transition-fast, 150ms ease-in-out),
+    color var(--transition-fast, 150ms ease-in-out);
+}
+
+.teacher-quiz-card:hover .teacher-quiz-card__logo-icon {
+  opacity: 0.22;
+  color: var(--color-accent-hover, #9b5cff);
 }
 
 .teacher-quiz-card__body {

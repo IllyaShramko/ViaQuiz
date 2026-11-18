@@ -1,7 +1,19 @@
-import { SearchInput } from '../../../../shared';
+import { CalendarIcon, ClockIcon, HeartIcon, SearchInput } from '../../../../shared';
 import type { LibrarySortBy } from '../../models';
 import type { LibraryToolbarProps } from './LibraryToolbar.types';
-import styles from '../Library.module.css';
+import styles from './LibraryToolbar.module.css';
+
+function getDirectionText(sortBy: LibrarySortBy, sortOrder: 'asc' | 'desc') {
+  if (sortBy === 'name') {
+    return sortOrder === 'asc'
+      ? { label: 'А → Я', title: 'За алфавітом (А → Я)' }
+      : { label: 'Я → А', title: 'У зворотному порядку (Я → А)' };
+  }
+
+  return sortOrder === 'desc'
+    ? { label: '↓ Новіші', title: 'Спочатку новіші' }
+    : { label: '↑ Старіші', title: 'Спочатку старіші' };
+}
 
 export function LibraryToolbar({
   searchTerm,
@@ -13,54 +25,63 @@ export function LibraryToolbar({
   onToggleSortOrder,
   isLikedTab = false,
 }: LibraryToolbarProps) {
+  const primarySortValue: LibrarySortBy = isLikedTab ? 'likedAt' : 'updatedAt';
+  const primarySortLabel = isLikedTab ? 'За додаванням' : 'За оновленням';
+  const isPrimarySortActive =
+    sortBy === primarySortValue || (!isLikedTab && sortBy === 'likedAt') || (isLikedTab && sortBy === 'updatedAt');
+
+  const direction = getDirectionText(sortBy, sortOrder);
+
   return (
-    <div className={styles['library-toolbar']}>
-      {/* Search Input */}
+    <div className={styles.toolbar}>
       <SearchInput
         value={searchTerm}
         onChange={onSearchChange}
         onClear={onClearSearch}
         placeholder="Пошук у бібліотеці..."
-        maxWidth={400}
+        maxWidth={340}
       />
 
-      {/* Sort Options */}
-      <div className={styles['library-sort-wrapper']}>
-        <select
-          value={sortBy}
-          onChange={(e) => onSortByChange(e.target.value as LibrarySortBy)}
-          className={styles['library-sort-select']}
-          aria-label="Сортування"
-        >
-          {isLikedTab ? (
-            <option value="updatedAt">За датою додавання</option>
-          ) : (
-            <option value="updatedAt">Останні змінені</option>
-          )}
-          <option value="createdAt">За датою створення</option>
-          <option value="name">За назвою</option>
-        </select>
+      <div className={styles.sortControls} aria-label="Сортування вікторин">
+        <div className={styles.sortTabs} role="group" aria-label="Критерій сортування">
+          <button
+            type="button"
+            aria-pressed={isPrimarySortActive}
+            className={`${styles.sortTabButton} ${isPrimarySortActive ? styles.isActive : ''}`}
+            onClick={() => onSortByChange(primarySortValue)}
+          >
+            {isLikedTab ? <HeartIcon size={12} /> : <ClockIcon size={13} />}
+            <span>{primarySortLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={sortBy === 'createdAt'}
+            className={`${styles.sortTabButton} ${sortBy === 'createdAt' ? styles.isActive : ''}`}
+            onClick={() => onSortByChange('createdAt')}
+          >
+            <CalendarIcon size={13} />
+            <span>За створенням</span>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={sortBy === 'name'}
+            className={`${styles.sortTabButton} ${sortBy === 'name' ? styles.isActive : ''}`}
+            onClick={() => onSortByChange('name')}
+          >
+            <span>За назвою</span>
+          </button>
+        </div>
 
         <button
           type="button"
-          className={styles['library-sort-order-btn']}
+          className={styles.directionBtn}
           onClick={onToggleSortOrder}
-          title={sortOrder === 'asc' ? 'За зростанням' : 'За спаданням'}
-          aria-label={sortOrder === 'asc' ? 'За зростанням' : 'За спаданням'}
+          title={direction.title}
+          aria-label={direction.title}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            {sortOrder === 'asc' ? (
-              <>
-                <line x1="12" y1="19" x2="12" y2="5" />
-                <polyline points="5 12 12 5 19 12" />
-              </>
-            ) : (
-              <>
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <polyline points="19 12 12 19 5 12" />
-              </>
-            )}
-          </svg>
+          <span>{direction.label}</span>
         </button>
       </div>
     </div>

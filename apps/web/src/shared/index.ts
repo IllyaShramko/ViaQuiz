@@ -34,6 +34,8 @@ export { useLocale } from './hooks';
 export { FONTS } from './theme';
 export {
   copyToClipboard,
+  formatRelativeTime,
+  formatFullDate,
   pickImage,
   transliterate,
   generateStudentLogin,

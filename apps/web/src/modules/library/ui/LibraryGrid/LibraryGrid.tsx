@@ -1,7 +1,8 @@
-import type { LibraryGridProps } from './LibraryGrid.types';
-import { LibraryQuizCard } from '../LibraryQuizCard';
+import { WarningIcon } from '../../../../shared';
 import { LibraryEmptyState } from '../LibraryEmptyState';
-import styles from '../Library.module.css';
+import { LibraryQuizCard } from '../LibraryQuizCard';
+import type { LibraryGridProps } from './LibraryGrid.types';
+import styles from './LibraryGrid.module.css';
 
 export function LibraryGrid({
   quizzes,
@@ -9,25 +10,30 @@ export function LibraryGrid({
   isError,
   isLikedTab = false,
   hasSearch = false,
+  statusFilter = 'all',
+  sortBy = 'updatedAt',
+  deletingId = null,
   onCardClick,
   onEdit,
-  onDelete,
+  onRequestDelete,
   onUnlike,
+  onResetSearch,
+  onResetStatusFilter,
   onCreateQuiz,
   onExplore,
   onRetry,
 }: LibraryGridProps) {
   if (isLoading) {
     return (
-      <div className={styles['library-grid']}>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className={styles['library-skeleton-card']}>
-            <div className={styles['library-skeleton-cover']} />
-            <div className={styles['library-skeleton-body']}>
-              <div className={styles['library-skeleton-line']} style={{ width: '70%', height: 18 }} />
-              <div className={styles['library-skeleton-line']} style={{ width: '40%' }} />
-              <div className={styles['library-skeleton-line']} style={{ width: '90%' }} />
-              <div className={styles['library-skeleton-line']} style={{ width: '30%', marginTop: '0.5rem' }} />
+      <div className={styles.grid} aria-busy="true" aria-label="Завантаження вікторин">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div key={index} className={styles.skeletonCard}>
+            <div className={styles.skeletonCover} />
+            <div className={styles.skeletonBody}>
+              <div className={`${styles.skeletonLine} ${styles.skeletonLineTitle}`} />
+              <div className={`${styles.skeletonLine} ${styles.skeletonLineMedium}`} />
+              <div className={`${styles.skeletonLine} ${styles.skeletonLineShort}`} />
+              <div className={styles.skeletonFooter} />
             </div>
           </div>
         ))}
@@ -37,24 +43,16 @@ export function LibraryGrid({
 
   if (isError) {
     return (
-      <div className={styles['library-empty-state']}>
-        <div className={styles['library-empty-state__icon-wrap']} style={{ color: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.3)' }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
+      <div className={styles.errorCard} role="alert">
+        <div className={styles.errorIconChip} aria-hidden="true">
+          <WarningIcon size={20} />
         </div>
-        <h3 className={styles['library-empty-state__title']}>Помилка завантаження</h3>
-        <p className={styles['library-empty-state__desc']}>
-          Не вдалося отримати список вікторин. Перевірте з'єднання з інтернетом та спробуйте ще раз.
+        <h3 className={styles.errorTitle}>Помилка завантаження</h3>
+        <p className={styles.errorText}>
+          Не вдалося отримати список вікторин. Перевірте з&apos;єднання з інтернетом та спробуйте ще раз.
         </p>
         {onRetry && (
-          <button
-            type="button"
-            className={styles['library-empty-state__btn']}
-            onClick={onRetry}
-          >
+          <button type="button" className={styles.retryBtn} onClick={onRetry}>
             Спробувати знову
           </button>
         )}
@@ -67,6 +65,9 @@ export function LibraryGrid({
       <LibraryEmptyState
         isLikedTab={isLikedTab}
         hasSearch={hasSearch}
+        statusFilter={statusFilter}
+        onResetSearch={onResetSearch}
+        onResetStatusFilter={onResetStatusFilter}
         onCreateQuiz={onCreateQuiz}
         onExplore={onExplore}
       />
@@ -74,16 +75,17 @@ export function LibraryGrid({
   }
 
   return (
-    <div className={styles['library-grid']}>
-      {quizzes.map((quiz, index) => (
+    <div className={styles.grid}>
+      {quizzes.map((quiz) => (
         <LibraryQuizCard
           key={quiz.uuid || quiz.id}
           quiz={quiz}
-          index={index}
           isLikedTab={isLikedTab}
+          sortBy={sortBy}
+          isDeleting={deletingId === quiz.id}
           onClick={onCardClick}
           onEdit={onEdit}
-          onDelete={onDelete}
+          onRequestDelete={onRequestDelete}
           onUnlike={onUnlike}
         />
       ))}
