@@ -1,40 +1,35 @@
-.chart-card {
-  background: var(--bg-surface, #1a1a26);
-  border: 1px solid var(--border, #2a2a3a);
-  border-radius: 16px;
-  padding: 24px;
+.chartCard {
+  background: var(--color-bg-elevated, #12121a);
+  border: 1px solid var(--color-border, #2a2a3a);
+  border-radius: 12px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  transition: border-color 0.2s ease;
-  min-height: 410px;
+  min-height: 360px;
 }
 
-.chart-card:hover {
-  border-color: rgba(134, 59, 255, 0.3);
-}
-
-.chart-header {
+.chartHeader {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
-.chart-title {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-primary, #f0f0f5);
+.chartTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #f0f0f5);
   margin: 0;
 }
 
-.chart-subtitle {
-  font-size: 0.85rem;
-  color: var(--text-secondary, #9090a8);
-  margin-top: 4px;
+.chartSubtitle {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #9090a8);
+  margin-top: 2px;
 }
 
-.chart-body {
+.chartBody {
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -43,31 +38,140 @@
   justify-content: center;
 }
 
-.chart-inner {
+.levelsLayout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.donutSlot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.levelsList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.levelRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.levelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.levelMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.levelDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.levelLabel {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--color-text-primary, #f0f0f5);
+}
+
+.levelRange {
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #606078);
+  font-variant-numeric: tabular-nums;
+}
+
+.levelStats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.levelCount {
+  font-weight: 600;
+  color: var(--color-text-primary, #f0f0f5);
+}
+
+.levelCountMuted {
+  color: var(--color-text-muted, #606078);
+}
+
+.levelPct {
+  min-width: 34px;
+  text-align: right;
+  color: var(--color-text-secondary, #9090a8);
+}
+
+.levelTrack {
+  width: 100%;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.levelFill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 250ms ease;
+}
+
+.chartInner {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.chart-inner :global(.apexcharts-canvas) {
+.chartInner :global(.apexcharts-canvas) {
   margin: 0 auto;
 }
 
-.empty-chart {
+.emptyChart {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 280px;
-  color: var(--text-muted, #606078);
-  font-size: 0.95rem;
+  min-height: 260px;
+  color: var(--color-text-muted, #606078);
+  font-size: 0.875rem;
   text-align: center;
   gap: 8px;
 }
 
-.empty-icon {
-  width: 48px;
-  height: 48px;
-  opacity: 0.5;
+.emptyChart p {
+  margin: 0;
+}
+
+.emptyIcon {
+  width: 36px;
+  height: 36px;
+  opacity: 0.55;
+}
+
+@media (max-width: 560px) {
+  .levelsLayout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 }

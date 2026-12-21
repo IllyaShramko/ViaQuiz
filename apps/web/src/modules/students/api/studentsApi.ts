@@ -1,6 +1,8 @@
 import { baseApi } from '../../../shared/api/base-api';
 import type {
+  CourseDto,
   StudentDashboardDto,
+  StudentAnalyticsDto,
   StudentClassroomDetailsDto,
   ClassmateProfileDto,
 } from '@viaquiz/shared-types';
@@ -50,6 +52,25 @@ export interface GetStudentResultsParams {
   to?: string;
 }
 
+export interface GetStudentAnalyticsParams {
+  from?: string;
+  to?: string;
+  courseUuid?: string;
+}
+
+export interface StudentMeResponse {
+  id: number;
+  uuid: string;
+  firstName: string;
+  lastName: string;
+  login: string;
+  classroom?: {
+    id: number;
+    uuid: string;
+    name: string;
+  };
+}
+
 export const studentsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     studentLogin: builder.mutation<StudentLoginResponse, StudentLoginRequest>({
@@ -65,7 +86,19 @@ export const studentsApi = baseApi.injectEndpoints({
       providesTags: ['Student'],
     }),
 
-    getStudentMe: builder.query<any, void>({
+    getStudentAnalytics: builder.query<StudentAnalyticsDto, GetStudentAnalyticsParams | void>({
+      query: (params) => {
+        const searchParams = new URLSearchParams();
+        if (params?.from) searchParams.set('from', params.from);
+        if (params?.to) searchParams.set('to', params.to);
+        if (params?.courseUuid) searchParams.set('courseUuid', params.courseUuid);
+        const qs = searchParams.toString();
+        return `/students/analytics${qs ? `?${qs}` : ''}`;
+      },
+      providesTags: ['Student'],
+    }),
+
+    getStudentMe: builder.query<StudentMeResponse, void>({
       query: () => '/students/me',
       providesTags: ['Student'],
     }),
@@ -85,7 +118,7 @@ export const studentsApi = baseApi.injectEndpoints({
       providesTags: ['Student'],
     }),
 
-    getStudentCourses: builder.query<any, void>({
+    getStudentCourses: builder.query<CourseDto[], void>({
       query: () => '/students/courses',
       providesTags: ['Student'],
     }),
@@ -105,6 +138,7 @@ export const studentsApi = baseApi.injectEndpoints({
 export const {
   useStudentLoginMutation,
   useGetStudentDashboardQuery,
+  useGetStudentAnalyticsQuery,
   useGetStudentMeQuery,
   useGetStudentResultsQuery,
   useGetStudentCoursesQuery,

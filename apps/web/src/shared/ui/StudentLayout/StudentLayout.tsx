@@ -1,10 +1,30 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useUserContext } from '../../../modules/auth/context';
 import { isTeacher } from '../../../modules/auth/utils';
 import { StudentLayoutProvider, useStudentLayout } from './StudentLayout.context';
+import { UserMenu } from '../UserMenu';
 import type { StudentLayoutProps } from './StudentLayout.types';
 import styles from './StudentLayout.module.css';
+
+function resolveStudentDefaultTitle(pathname: string): string {
+  if (pathname === '/student' || pathname === '/student/dashboard') {
+    return 'Головна';
+  }
+  if (pathname.startsWith('/student/class')) {
+    return 'Мій клас';
+  }
+  if (pathname.startsWith('/student/performance')) {
+    return 'Моя успішність';
+  }
+  if (pathname.startsWith('/student/history')) {
+    return 'Історія тестувань';
+  }
+  if (pathname.startsWith('/student/courses')) {
+    return 'Мої курси';
+  }
+  return 'Профіль';
+}
 
 function StudentLayoutInner({ children }: StudentLayoutProps) {
   const { user, logout } = useUserContext();
@@ -12,21 +32,21 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
   const navigate = useNavigate();
   const { headerConfig } = useStudentLayout();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
 
-  // Close mobile drawer on route change
-  useEffect(() => {
+  // Close mobile drawer when route changes without triggering an effect state update
+  if (location.pathname !== prevPathname) {
+    setPrevPathname(location.pathname);
     setIsMobileNavOpen(false);
-  }, [location.pathname]);
+  }
 
   if (isTeacher(user)) {
     return <Navigate to="/dashboard" replace />;
   }
 
   const handleLogout = () => {
-    navigate('/', { replace: true });
-    setTimeout(() => {
-      logout();
-    }, 10);
+    logout();
+    window.location.replace('/');
   };
 
   const handleBackClick = () => {
@@ -39,25 +59,7 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
     }
   };
 
-  const displayName =
-    user?.firstName && user?.lastName
-      ? `${user.firstName} ${user.lastName}`
-      : user?.firstName || user?.login || 'Учень';
-
-  const defaultTitle =
-    location.pathname === '/student/dashboard'
-      ? 'Головна'
-      : location.pathname === '/student/class'
-      ? 'Мій клас'
-      : location.pathname === '/student/performance'
-      ? 'Моя успішність'
-      : location.pathname === '/student/history'
-      ? 'Історія тестувань'
-      : location.pathname === '/student/courses'
-      ? 'Мої курси'
-      : 'Профіль';
-
-  const title = headerConfig.title || defaultTitle;
+  const title = headerConfig.title || resolveStudentDefaultTitle(location.pathname);
 
   return (
     <div className={styles['student-layout']}>
@@ -100,7 +102,7 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
         <nav className={styles['student-sidebar__nav']}>
           <Link
             to="/student/class"
-            className={`${styles['student-nav-item']} ${location.pathname === '/student/class' ? styles['is-active'] : ''}`}
+            className={`${styles['student-nav-item']} ${location.pathname.startsWith('/student/class') ? styles['is-active'] : ''}`}
             onClick={() => setIsMobileNavOpen(false)}
           >
             <svg className={styles['student-nav-icon']} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -114,7 +116,7 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
 
           <Link
             to="/student/performance"
-            className={`${styles['student-nav-item']} ${location.pathname === '/student/performance' ? styles['is-active'] : ''}`}
+            className={`${styles['student-nav-item']} ${location.pathname.startsWith('/student/performance') ? styles['is-active'] : ''}`}
             onClick={() => setIsMobileNavOpen(false)}
           >
             <svg className={styles['student-nav-icon']} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -125,7 +127,7 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
 
           <Link
             to="/student/history"
-            className={`${styles['student-nav-item']} ${location.pathname === '/student/history' ? styles['is-active'] : ''}`}
+            className={`${styles['student-nav-item']} ${location.pathname.startsWith('/student/history') ? styles['is-active'] : ''}`}
             onClick={() => setIsMobileNavOpen(false)}
           >
             <svg className={styles['student-nav-icon']} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -149,8 +151,10 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
         </nav>
 
         <div className={styles['student-sidebar__footer']}>
-          © {new Date().getFullYear()} ViaQuiz<br />
-          Кабінет учня
+          <p className={styles['student-sidebar__copyright']}>
+            © {new Date().getFullYear()} ViaQuiz<br />
+            Кабінет учня
+          </p>
         </div>
       </aside>
 
@@ -165,7 +169,7 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
               onClick={() => setIsMobileNavOpen(true)}
               aria-label="Відкрити меню"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="3" y1="12" x2="21" y2="12" />
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="18" x2="21" y2="18" />
@@ -189,6 +193,7 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
             <h1 className={styles['student-topbar__title']}>
               {title}
             </h1>
+
             {headerConfig.badge && (
               <div className={styles['student-topbar__badge']}>{headerConfig.badge}</div>
             )}
@@ -201,23 +206,13 @@ function StudentLayoutInner({ children }: StudentLayoutProps) {
               Введіть код
             </Link>
 
-            <Link to="/student/profile" className={styles['student-user-profile-link']} title="Мій профіль">
-              <span>{displayName}</span>
-            </Link>
-
-            <button
-              type="button"
-              className={styles['student-logout-btn']}
-              onClick={handleLogout}
-              title="Вийти з акаунту"
-              aria-label="Вийти"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-            </button>
+            <UserMenu
+              user={user}
+              onLogout={handleLogout}
+              profilePath="/student/profile"
+              settingsPath={null}
+              fallbackName="Учень"
+            />
           </div>
         </header>
 

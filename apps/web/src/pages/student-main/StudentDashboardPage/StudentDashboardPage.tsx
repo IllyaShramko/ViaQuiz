@@ -1,26 +1,55 @@
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGetStudentDashboardQuery } from '../../../modules/students';
-import styles from '../Student.module.css';
-import classesStyles from '../../../modules/classes/ui/Classes.module.css';
+import { ArrowRightIcon, pluralizeUk } from '../../../shared';
+import styles from './StudentDashboardPage.module.css';
+
+function getGradeToneClass(grade: number): string {
+  if (grade >= 10) return styles.gradeHigh;
+  if (grade >= 7) return styles.gradeSufficient;
+  if (grade >= 4) return styles.gradeMedium;
+  return styles.gradeInitial;
+}
 
 export function StudentDashboardPage() {
   const navigate = useNavigate();
   const { data, isLoading, error } = useGetStudentDashboardQuery();
+  const [joinCode, setJoinCode] = useState('');
+  const [joinError, setJoinError] = useState<string | null>(null);
+
+  const handleCodeChange = (rawValue: string) => {
+    const digitsOnly = rawValue.replace(/\D/g, '').slice(0, 6);
+    setJoinCode(digitsOnly);
+    if (joinError) {
+      setJoinError(null);
+    }
+  };
+
+  const handleQuickJoin = (event: FormEvent) => {
+    event.preventDefault();
+    if (joinCode.length === 0) {
+      navigate('/join');
+      return;
+    }
+    if (joinCode.length < 6) {
+      setJoinError('Введіть 6 цифр коду');
+      return;
+    }
+    navigate(`/join?code=${joinCode}`);
+  };
 
   if (isLoading) {
     return (
-      <div className={styles['student-dashboard-container']}>
-        <div style={{ textAlign: 'center', padding: '80px 0', color: '#9090a8' }}>
-          Завантаження кабінету учня...
-        </div>
+      <div className={styles.container}>
+        <div className={styles.loadingState}>Завантаження кабінету учня...</div>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className={styles['student-dashboard-container']}>
-        <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #ef4444', color: '#fca5a5', padding: '20px', borderRadius: '12px' }}>
+      <div className={styles.container}>
+        <div className={styles.errorBanner}>
           Не вдалося завантажити дані учня. Спробуйте оновити сторінку або повторити вхід.
         </div>
       </div>
@@ -28,144 +57,215 @@ export function StudentDashboardPage() {
   }
 
   const { student, stats, recentResults, courses } = data;
+  const hasTests = stats.totalQuizzesPassed > 0;
+  const coursesWord = pluralizeUk(stats.coursesCount, [
+    'активний курс',
+    'активні курси',
+    'активних курсів',
+  ]);
 
   return (
-    <div className={styles['student-dashboard-container']}>
-      {/* Welcome Banner */}
-      <div className={styles['welcome-banner']}>
-        <div className={styles['welcome-text']}>
-          <h2>Привіт, {student.firstName}! 👋</h2>
-          <p className={styles['welcome-meta']}>
-            Клас: <strong style={{ color: '#f0f0f5' }}>{student.classroomName}</strong> • Вчитель: <strong style={{ color: '#f0f0f5' }}>{student.teacherName}</strong>
+    <div className={styles.container}>
+      {/* Compact Context & Quick Join Bar */}
+      <section className={styles.contextBar} aria-label="Привітання та вхід до гри">
+        <div className={styles.contextInfo}>
+          <h2 className={styles.greeting}>Привіт, {student.firstName}</h2>
+          <p className={styles.meta}>
+            <span>
+              Клас: <strong className={styles.metaValue}>{student.classroomName}</strong>
+            </span>
+            <span className={styles.metaDot} aria-hidden="true">·</span>
+            <span>
+              Вчитель: <strong className={styles.metaValue}>{student.teacherName}</strong>
+            </span>
           </p>
         </div>
-        <Link
-          to="/#enter-code"
-          className={styles['btn-banner-join']}
-        >
-          Приєднатися до гри
-        </Link>
-      </div>
 
-      {/* Quick Stats Grid */}
-      <div className={styles['stats-cards-grid']}>
-        <div className={styles['stat-card']}>
-          <div className={`${styles['stat-icon-wrapper']} ${styles['green']}`}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          </div>
-          <div className={styles['stat-content']}>
-            <span className={styles['stat-val']}>{stats.totalQuizzesPassed}</span>
-            <span className={styles['stat-lbl']}>Пройдено тестів</span>
-          </div>
+        <div className={styles.joinBox}>
+          <form className={styles.joinForm} onSubmit={handleQuickJoin} noValidate>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={joinCode}
+              onChange={(e) => handleCodeChange(e.target.value)}
+              placeholder="6-значний код"
+              aria-label="6-значний код кімнати"
+              className={`${styles.codeInput} ${joinError ? styles.codeInputInvalid : ''}`}
+            />
+            <button type="submit" className={styles.joinBtn}>
+              Приєднатися
+            </button>
+          </form>
+          {joinError && <span className={styles.joinError}>{joinError}</span>}
+        </div>
+      </section>
+
+      {/* KPI Metrics Grid */}
+      <section className={styles.metricsGrid} aria-label="Ключові показники">
+        <div className={styles.metricCard}>
+          <span className={styles.metricLabel}>Пройдено тестів</span>
+          <span className={styles.metricValue}>{stats.totalQuizzesPassed}</span>
+          <span className={styles.metricSub}>за весь час</span>
         </div>
 
-        <div className={styles['stat-card']}>
-          <div className={styles['stat-icon-wrapper']}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-          </div>
-          <div className={styles['stat-content']}>
-            <span className={styles['stat-val']}>
-              {stats.averageGrade} <span style={{ fontSize: '1rem', color: '#9090a8' }}>/ 12</span>
-            </span>
-            <span className={styles['stat-lbl']}>Середня оцінка</span>
-          </div>
+        <div className={styles.metricCard}>
+          <span className={styles.metricLabel}>Середній бал</span>
+          <span className={styles.metricValue}>
+            {hasTests ? `${stats.averageGrade} / 12` : '—'}
+          </span>
+          <span className={styles.metricSub}>за 12-бальною шкалою</span>
         </div>
 
-        <div className={styles['stat-card']}>
-          <div className={`${styles['stat-icon-wrapper']} ${styles['blue']}`}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-            </svg>
-          </div>
-          <div className={styles['stat-content']}>
-            <span className={styles['stat-val']}>{stats.coursesCount}</span>
-            <span className={styles['stat-lbl']}>Мої курси</span>
-          </div>
+        <div className={styles.metricCard}>
+          <span className={styles.metricLabel}>Точність відповідей</span>
+          <span className={styles.metricValue}>
+            {hasTests ? `${stats.accuracyPercentage}%` : '—'}
+          </span>
+          <span className={styles.metricSub}>середній результат</span>
         </div>
-      </div>
+
+        <div className={styles.metricCard}>
+          <span className={styles.metricLabel}>Мої курси</span>
+          <span className={styles.metricValue}>{stats.coursesCount}</span>
+          <span className={styles.metricSub}>{coursesWord}</span>
+        </div>
+      </section>
 
       {/* Recent Results Section */}
-      <div className={styles['section-block']}>
-        <div className={styles['section-title-row']}>
-          <h3 className={styles['section-title']}>Останні результати тестувань</h3>
-          <Link to="/student/history" className={styles['section-link']}>
-            Вся історія →
-          </Link>
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>Останні результати тестувань</h3>
+          <div className={styles.sectionLinks}>
+            <Link to="/student/performance" className={styles.sectionLink}>
+              Аналітика
+            </Link>
+            <Link to="/student/history" className={styles.sectionLink}>
+              <span>Вся історія</span>
+              <ArrowRightIcon size={14} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {recentResults.length === 0 ? (
-          <div style={{ background: '#1a1a26', border: '1px dashed #2a2a3a', borderRadius: '16px', padding: '40px', textAlign: 'center', color: '#9090a8' }}>
-            <p style={{ margin: '0 0 10px 0', fontSize: '1.05rem', color: '#f0f0f5' }}>Ви ще не проходили жодного тесту</p>
-            <p style={{ margin: 0, fontSize: '0.88rem' }}>Коли вчитель запустить сесію тестування, введіть код гри для участі</p>
+          <div className={styles.emptyCard}>
+            <p className={styles.emptyTitle}>Ви ще не проходили жодного тесту</p>
+            <p className={styles.emptyDescription}>
+              Коли вчитель запустить сесію тестування, введіть 6-значний код вище.
+            </p>
           </div>
         ) : (
-          <div className={classesStyles['history-list']}>
-            {recentResults.map((item) => {
-              const targetUuid = item.resultUuid || item.uuid;
-              return (
-                <div
-                  key={item.uuid}
-                  className={classesStyles['history-item']}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => navigate(`/student/results/${targetUuid}`)}
-                >
-                  <div className={classesStyles['history-info']}>
-                    <span className={classesStyles['history-quiz-name']}>{item.quizTitle}</span>
-                    <div className={classesStyles['history-meta']}>
-                      <span>Дата: <strong>{item.date}</strong></span>
-                      <span>Час: <strong>{item.joinTime}</strong></span>
-                      <span>Курс: <strong>{item.courseName}</strong></span>
-                      <span>Правильних: <strong>{item.correctAnswersCount} / {item.totalQuestionsCount}</strong></span>
-                    </div>
-                  </div>
+          <div className={styles.tableCard}>
+            <div className={styles.tableScroll}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Тест</th>
+                    <th>Курс</th>
+                    <th>Дата</th>
+                    <th className={styles.numericHeader}>Точність</th>
+                    <th className={styles.numericHeader}>Оцінка</th>
+                    <th aria-label="Деталі" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentResults.map((item) => {
+                    const targetUuid = item.resultUuid || item.uuid;
+                    const reportPath = `/student/results/${targetUuid}`;
+                    const reportState = { backTo: '/student/dashboard' };
 
-                  <div className={classesStyles['history-grade-badge']}>
-                    <span className={classesStyles['history-grade-label']}>Оцінка:</span>
-                    <span className={classesStyles['history-grade-val']}>{item.grade}</span>
-                  </div>
-                </div>
-              );
-            })}
+                    return (
+                      <tr
+                        key={item.uuid}
+                        className={styles.tableRow}
+                        onClick={() => navigate(reportPath, { state: reportState })}
+                      >
+                        <td>
+                          <Link
+                            to={reportPath}
+                            state={reportState}
+                            className={styles.quizLink}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {item.quizTitle}
+                          </Link>
+                        </td>
+                        <td>{item.courseName}</td>
+                        <td className={styles.dateCell}>
+                          {item.date}, {item.joinTime}
+                        </td>
+                        <td className={styles.numericCell}>
+                          <span className={styles.accuracyDetail}>
+                            {item.correctAnswersCount} / {item.totalQuestionsCount}
+                          </span>
+                          <span className={styles.accuracyPercent}>
+                            {item.accuracyPercentage}%
+                          </span>
+                        </td>
+                        <td className={styles.numericCell}>
+                          <span className={`${styles.gradeValue} ${getGradeToneClass(item.grade)}`}>
+                            {item.grade} / 12
+                          </span>
+                        </td>
+                        <td className={styles.arrowCell}>
+                          <ArrowRightIcon size={15} aria-hidden="true" />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
-      </div>
+      </section>
 
       {/* My Courses Section */}
-      <div className={styles['section-block']}>
-        <div className={styles['section-title-row']}>
-          <h3 className={styles['section-title']}>Мої предмети та курси</h3>
-          <Link to="/student/courses" className={styles['section-link']}>
-            Переглянути всі →
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>Мої предмети та курси</h3>
+          <Link to="/student/courses" className={styles.sectionLink}>
+            <span>Усі курси</span>
+            <ArrowRightIcon size={14} aria-hidden="true" />
           </Link>
         </div>
 
         {courses.length === 0 ? (
-          <div style={{ background: '#1a1a26', border: '1px dashed #2a2a3a', borderRadius: '16px', padding: '30px', textAlign: 'center', color: '#9090a8' }}>
-            Ви ще не записані до окремих курсів вашого класу
+          <div className={styles.emptyCard}>
+            <p className={styles.emptyTitle}>Курсів поки немає</p>
+            <p className={styles.emptyDescription}>
+              Ви ще не записані до окремих курсів вашого класу.
+            </p>
           </div>
         ) : (
-          <div className={styles['courses-grid']}>
-            {courses.map((course) => (
-              <div key={course.uuid} className={styles['course-item-card']}>
-                <div>
-                  <h4 className={styles['course-item-name']}>{course.name}</h4>
-                  <p className={styles['course-item-meta']}>
-                    {course.roomsCount} сесій тестування
+          <div className={styles.coursesGrid}>
+            {courses.map((course) => {
+              const sessionsWord = pluralizeUk(course.roomsCount, [
+                'сесія тестування',
+                'сесії тестування',
+                'сесій тестування',
+              ]);
+
+              return (
+                <Link
+                  key={course.uuid}
+                  to={`/student/performance?course=${course.uuid}`}
+                  className={styles.courseCard}
+                >
+                  <div className={styles.courseHeader}>
+                    <h4 className={styles.courseName}>{course.name}</h4>
+                    <ArrowRightIcon size={16} className={styles.courseArrow} aria-hidden="true" />
+                  </div>
+                  <p className={styles.courseMeta}>
+                    {course.roomsCount} {sessionsWord}
                   </p>
-                </div>
-                <div style={{ color: '#863bff', fontWeight: 700, fontSize: '0.85rem' }}>
-                  Активний
-                </div>
-              </div>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
-};
+}

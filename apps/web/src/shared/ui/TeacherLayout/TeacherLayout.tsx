@@ -3,7 +3,7 @@ import { useUserContext } from '../../../modules/auth/context';
 import { isStudent } from '../../../modules/auth/utils';
 import { removeAuthToken } from '../../api/headers';
 import { TeacherLayoutProvider, useTeacherLayout } from './TeacherLayout.context';
-import { UserMenu } from './UserMenu';
+import { UserMenu } from '../UserMenu';
 import type { TeacherLayoutProps } from './TeacherLayout.types';
 import styles from './TeacherLayout.module.css';
 

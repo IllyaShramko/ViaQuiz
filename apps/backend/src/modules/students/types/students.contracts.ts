@@ -4,7 +4,10 @@ import type {
 	StudentLoginResponse,
 	StudentMe,
 	StudentWithClassroom,
-	StudentDashboardResponse,
+	StudentDashboardDto,
+	StudentAnalyticsDto,
+	StudentAnalyticsFilterDTO,
+	StudentResultTotalRow,
 	StudentResultsResponse,
 	StudentCourse,
 	RawParticipantResult,
@@ -24,6 +27,12 @@ export interface StudentRepositoryContract {
 		fromDate?: Date,
 		toDate?: Date,
 	): Promise<RawParticipantResult[]>;
+	findAllStudentResultsForAnalytics(
+		studentId: number,
+		fromDate?: Date,
+		toDate?: Date,
+	): Promise<RawParticipantResult[]>;
+	findAllStudentResultTotals(studentId: number): Promise<StudentResultTotalRow[]>;
 	countStudentResults(
 		studentId: number,
 		fromDate?: Date,
@@ -40,7 +49,11 @@ export interface StudentRepositoryContract {
 export interface StudentServiceContract {
 	login(credentials: StudentLoginDTO): Promise<StudentLoginResponse>;
 	getMe(studentId: number): Promise<StudentMe>;
-	getDashboard(studentId: number): Promise<StudentDashboardResponse>;
+	getDashboard(studentId: number): Promise<StudentDashboardDto>;
+	getAnalytics(
+		studentId: number,
+		filter?: StudentAnalyticsFilterDTO,
+	): Promise<StudentAnalyticsDto>;
 	getResults(
 		studentId: number,
 		take?: number,
@@ -60,6 +73,11 @@ export interface StudentControllerContract {
 	login(req: Request, res: Response, next: NextFunction): Promise<void>;
 	getMe(req: Request, res: Response, next: NextFunction): Promise<void>;
 	getDashboard(
+		req: Request,
+		res: Response,
+		next: NextFunction,
+	): Promise<void>;
+	getAnalytics(
 		req: Request,
 		res: Response,
 		next: NextFunction,

@@ -1,14 +1,24 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { useGetResultReportByUuidQuery } from '../../../modules/game-session';
 import { StudentResultReport } from '../../../modules/students';
+import { useUserContext, isTeacher } from '../../../modules/auth';
 import { NotFoundHeader } from '../../../modules/not-found/ui/NotFoundHeader';
 import styles from '../../../modules/students/ui/StudentResultReport/StudentResultReport.module.css';
 import { getAuthToken } from '../../../shared/api/headers';
 
 export function StudentResultReportPage() {
   const { uuid } = useParams<{ uuid: string }>();
+  const location = useLocation();
+  const { user } = useUserContext();
   const token = getAuthToken();
-  const homePath = token ? '/student/dashboard' : '/';
+
+  const stateBackTo = (location.state as { backTo?: string } | null)?.backTo;
+  const fallbackHomePath = isTeacher(user)
+    ? '/classes'
+    : token
+    ? '/student/dashboard'
+    : '/';
+  const homePath = stateBackTo || fallbackHomePath;
 
   const { data: report, isLoading, isError } = useGetResultReportByUuidQuery(uuid || '', {
     skip: !uuid,
@@ -38,7 +48,7 @@ export function StudentResultReportPage() {
             Не вдалося знайти результати за цим посиланням або сталася помилка.
           </p>
           <Link to={homePath} className={styles['state-button']}>
-            Повернутися на головну
+            Повернутися назад
           </Link>
         </div>
       </div>

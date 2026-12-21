@@ -56,6 +56,14 @@ export {
 } from './Charts';
 
 export {
+  PerformanceOverview,
+  usePerformancePeriodFilter,
+  type PerformanceOverviewProps,
+  type PerformancePeriodPreset,
+  type PerformanceDateRange,
+} from './PerformanceOverview';
+
+export {
   CourseHeader,
   CourseTabs,
   CourseStudentsTab,

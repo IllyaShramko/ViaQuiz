@@ -132,9 +132,10 @@ export const ClassroomController: ClassroomControllerContract = {
 			const teacherId = res.locals.userId as number;
 			const classUuid = req.params.classUuid as string;
 			const studentUuid = req.params.studentUuid as string;
-			const filter: { from?: string; to?: string } = {};
+			const filter: { from?: string; to?: string; courseUuid?: string } = {};
 			if (req.query.from) filter.from = String(req.query.from);
 			if (req.query.to) filter.to = String(req.query.to);
+			if (req.query.courseUuid) filter.courseUuid = String(req.query.courseUuid);
 			const result = await ClassroomService.getStudentAnalytics(
 				classUuid,
 				studentUuid,

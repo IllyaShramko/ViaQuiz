@@ -105,6 +105,77 @@ export const StudentRepository: StudentRepositoryContract = {
 		}
 	},
 
+	async findAllStudentResultsForAnalytics(studentId, fromDate, toDate) {
+		try {
+			const dateFilter = {
+				...(fromDate || toDate
+					? {
+							joinedAt: {
+								...(fromDate ? { gte: fromDate } : {}),
+								...(toDate ? { lte: toDate } : {}),
+							},
+						}
+					: {}),
+			};
+
+			return await PRISMA_CLIENT.participant.findMany({
+				where: {
+					studentId,
+					...dateFilter,
+					result: { isNot: null },
+				},
+				include: {
+					result: true,
+					room: {
+						select: {
+							id: true,
+							uuid: true,
+							quiz: {
+								select: {
+									id: true,
+									uuid: true,
+									name: true,
+									coverImg: true,
+								},
+							},
+							course: {
+								select: {
+									id: true,
+									uuid: true,
+									name: true,
+								},
+							},
+						},
+					},
+				},
+				orderBy: { joinedAt: "desc" },
+			});
+		} catch (e) {
+			errorValidator(e);
+		}
+	},
+
+	async findAllStudentResultTotals(studentId) {
+		try {
+			return await PRISMA_CLIENT.participant.findMany({
+				where: {
+					studentId,
+					result: { isNot: null },
+				},
+				select: {
+					result: {
+						select: {
+							correctAnswersCount: true,
+							totalQuestionsCount: true,
+						},
+					},
+				},
+			});
+		} catch (e) {
+			errorValidator(e);
+		}
+	},
+
 	async countStudentResults(studentId, fromDate, toDate) {
 		try {
 			const dateFilter = {

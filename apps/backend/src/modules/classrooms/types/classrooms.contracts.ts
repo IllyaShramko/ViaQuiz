@@ -7,6 +7,7 @@ import type {
 	CreateCourseDTO,
 	UpdateCourseDTO,
 	DateFilterDTO,
+	StudentAnalyticsFilterDTO,
 	TeacherClassroomSummary,
 	ClassroomDetail,
 	StudentWithGlobalClassroom,
@@ -195,7 +196,7 @@ export interface ClassroomServiceContract {
 		classUuid: string,
 		studentUuid: string,
 		teacherId: number,
-		filter?: DateFilterDTO,
+		filter?: StudentAnalyticsFilterDTO,
 	): Promise<StudentAnalyticsResponse>;
 	getCourse(
 		classUuid: string,

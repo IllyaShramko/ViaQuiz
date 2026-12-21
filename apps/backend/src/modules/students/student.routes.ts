@@ -16,6 +16,7 @@ studentRouter.post(
 // Protected student routes
 studentRouter.get("/me", authenticate, StudentController.getMe);
 studentRouter.get("/dashboard", authenticate, StudentController.getDashboard);
+studentRouter.get("/analytics", authenticate, StudentController.getAnalytics);
 studentRouter.get("/results", authenticate, StudentController.getResults);
 studentRouter.get("/courses", authenticate, StudentController.getCourses);
 studentRouter.get("/classroom", authenticate, StudentController.getClassroom);

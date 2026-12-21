@@ -1,5 +1,8 @@
+import type { StudentGradeLevelDto } from '@viaquiz/shared-types';
+
 export interface StudentGradeDistributionChartProps {
-  labels: string[];
-  series: number[];
+  levels?: StudentGradeLevelDto[];
+  labels?: string[];
+  series?: number[];
   title?: string;
 }

@@ -7,45 +7,18 @@ import {
 	generateStudentLogin,
 } from "../../tools/credentialsGenerator";
 import { UserRepository } from "../users/user.repository";
+import {
+	buildStudentAnalytics,
+	computeGrade12,
+	parseAnalyticsDateFilter,
+} from "../students/studentAnalytics.helper";
 import { sendCourseInvitationEmail } from "./classroom.mail";
 import { ClassroomRepository } from "./classroom.repository";
 import type { ClassroomServiceContract } from "./types/classrooms.contracts";
 import type {
 	ClassroomPerformanceResponse,
-	DateFilterDTO,
 	RawClassroomQuizResult,
-	StudentAnalyticsHistoryItem,
 } from "./types/classrooms.types";
-
-function parseDateFilter(filter?: DateFilterDTO): {
-	fromDate?: Date | undefined;
-	toDate?: Date | undefined;
-} {
-	let fromDate: Date | undefined;
-	let toDate: Date | undefined;
-
-	if (filter?.from) {
-		fromDate = new Date(filter.from);
-		if (Number.isNaN(fromDate.getTime())) {
-			throw new BadRequestError("Некоректна початкова дата");
-		}
-	}
-
-	if (filter?.to) {
-		toDate = new Date(filter.to.includes("T") ? filter.to : `${filter.to}T23:59:59.999Z`);
-		if (Number.isNaN(toDate.getTime())) {
-			throw new BadRequestError("Некоректна кінцева дата");
-		}
-	}
-
-	return { fromDate, toDate };
-}
-
-function computeGrade12(correctAnswersCount: number, totalQuestionsCount: number): number {
-	const maxQuestions = totalQuestionsCount || 1;
-	const grade12 = Math.round((correctAnswersCount / maxQuestions) * 12);
-	return Math.max(1, Math.min(12, grade12 || 1));
-}
 
 function aggregatePerformanceStats(
 	studentsList: Array<{
@@ -206,7 +179,7 @@ export const ClassroomService: ClassroomServiceContract = {
 			throw new NotFoundError("Клас не знайдено");
 		}
 
-		const { fromDate, toDate } = parseDateFilter(filter);
+		const { fromDate, toDate } = parseAnalyticsDateFilter(filter);
 
 		const [participants, totalSessions] = await Promise.all([
 			ClassroomRepository.findClassroomQuizResults(classroom.id, fromDate, toDate),
@@ -371,7 +344,7 @@ export const ClassroomService: ClassroomServiceContract = {
 			throw new NotFoundError("Учня не знайдено в цьому класі");
 		}
 
-		const { fromDate, toDate } = parseDateFilter(filter);
+		const { fromDate, toDate } = parseAnalyticsDateFilter(filter);
 
 		const quizParticipants = await ClassroomRepository.findStudentQuizResults(
 			student.id,
@@ -379,113 +352,11 @@ export const ClassroomService: ClassroomServiceContract = {
 			toDate,
 		);
 
-		const gradeCounts: Record<string, number> = {};
-		let totalScoreSum = 0;
-		let totalCorrectAnswers = 0;
-		let totalQuestions = 0;
-
-		const timeline: Array<{
-			date: string;
-			timestamp: number;
-			score: number;
-			grade: number;
-			quizTitle: string;
-		}> = [];
-
-		const history: StudentAnalyticsHistoryItem[] = (quizParticipants || []).map((p) => {
-			const res = p.result || { score: 0, correctAnswersCount: 0, totalQuestionsCount: 0 };
-			const dateObj = new Date(p.joinedAt);
-			const formattedDate = `${String(dateObj.getDate()).padStart(2, "0")}.${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
-			const formattedFullDate = dateObj.toISOString().split("T")[0] || "";
-			const formattedTime = `${String(dateObj.getHours()).padStart(2, "0")}:${String(dateObj.getMinutes()).padStart(2, "0")}`;
-
-			const safeGrade = computeGrade12(
-				res.correctAnswersCount,
-				res.totalQuestionsCount,
-			);
-
-			const gradeKey = `Оцінка ${safeGrade}`;
-			gradeCounts[gradeKey] = (gradeCounts[gradeKey] || 0) + 1;
-
-			totalScoreSum += res.score;
-			totalCorrectAnswers += res.correctAnswersCount;
-			totalQuestions += res.totalQuestionsCount;
-
-			timeline.push({
-				date: formattedFullDate,
-				timestamp: dateObj.getTime(),
-				score: res.score,
-				grade: safeGrade,
-				quizTitle: p.room?.quiz?.name || "Тест",
-			});
-
-			return {
-				id: p.id,
-				uuid: p.uuid,
-				date: formattedDate,
-				fullDate: formattedFullDate,
-				joinTime: formattedTime,
-				joinedAt: p.joinedAt,
-				score: res.score,
-				grade: safeGrade,
-				correctAnswersCount: res.correctAnswersCount,
-				totalQuestionsCount: res.totalQuestionsCount,
-				quizTitle: p.room?.quiz?.name || "Тест",
-				quizCoverImage: p.room?.quiz?.coverImg || null,
-				courseName: p.room?.course?.name || "Без курсу",
-			};
+		return buildStudentAnalytics({
+			student,
+			allResultsInRange: quizParticipants,
+			selectedCourseUuid: filter?.courseUuid,
 		});
-
-		timeline.sort((a, b) => a.timestamp - b.timestamp);
-
-		const totalTests = history.length;
-		const averageGrade =
-			totalTests > 0
-				? Number(
-						(
-							history.reduce((sum, item) => sum + item.grade, 0) / totalTests
-						).toFixed(1),
-					)
-				: 0;
-
-		const accuracyPercentage =
-			totalQuestions > 0
-				? Math.round((totalCorrectAnswers / totalQuestions) * 100)
-				: 0;
-
-		return {
-			student: {
-				id: student.id,
-				uuid: student.uuid,
-				firstName: student.firstName,
-				lastName: student.lastName,
-				login: student.login,
-				classroomName: student.classroom.name,
-				classroomId: student.classroom.id,
-				classroomUuid: student.classroom.uuid,
-				courses: student.courses,
-			},
-			stats: {
-				totalTests,
-				averageGrade,
-				accuracyPercentage,
-				totalCorrectAnswers,
-				totalQuestions,
-			},
-			charts: {
-				progress: {
-					categories: timeline.map((t) => t.date),
-					grades: timeline.map((t) => t.grade),
-					scores: timeline.map((t) => t.score),
-					quizTitles: timeline.map((t) => t.quizTitle),
-				},
-				distribution: {
-					labels: Object.keys(gradeCounts),
-					series: Object.values(gradeCounts),
-				},
-			},
-			history,
-		};
 	},
 
 	async getCourse(classUuid, courseUuid, teacherId) {
@@ -511,7 +382,7 @@ export const ClassroomService: ClassroomServiceContract = {
 			throw new ForbiddenError("У вас немає доступу до цього курсу");
 		}
 
-		const { fromDate, toDate } = parseDateFilter(filter);
+		const { fromDate, toDate } = parseAnalyticsDateFilter(filter);
 
 		const [participants, totalSessions] = await Promise.all([
 			ClassroomRepository.findCourseQuizResults(course.id, fromDate, toDate),

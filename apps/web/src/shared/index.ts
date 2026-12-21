@@ -73,6 +73,8 @@ export {
   type StudentLayoutProps,
   type StudentHeaderConfig,
   type StudentLayoutContextValue,
+  UserMenu,
+  type UserMenuProps,
   SearchInput,
   type SearchInputProps,
   ProtectedRoute,

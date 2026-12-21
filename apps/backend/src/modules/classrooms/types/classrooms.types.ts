@@ -381,59 +381,14 @@ export interface ResetStudentPasswordResult {
 	newPassword: string;
 }
 
-export interface StudentAnalyticsHistoryItem {
-	id: number;
-	uuid: string;
-	date: string;
-	fullDate: string;
-	joinTime: string;
-	joinedAt: Date | string;
-	score: number;
-	grade: number;
-	correctAnswersCount: number;
-	totalQuestionsCount: number;
-	quizTitle: string;
-	quizCoverImage: string | null;
-	courseName: string;
+export interface StudentAnalyticsFilterDTO extends DateFilterDTO {
+	courseUuid?: string | undefined;
 }
 
-export interface StudentAnalyticsResponse {
-	student: {
-		id: number;
-		uuid: string;
-		firstName: string;
-		lastName: string;
-		login: string;
-		classroomName: string;
-		classroomId: number;
-		classroomUuid: string;
-		courses: Array<{
-			id: number;
-			uuid: string;
-			name: string;
-		}>;
-	};
-	stats: {
-		totalTests: number;
-		averageGrade: number;
-		accuracyPercentage: number;
-		totalCorrectAnswers: number;
-		totalQuestions: number;
-	};
-	charts: {
-		progress: {
-			categories: string[];
-			grades: number[];
-			scores: number[];
-			quizTitles: string[];
-		};
-		distribution: {
-			labels: string[];
-			series: number[];
-		};
-	};
-	history: StudentAnalyticsHistoryItem[];
-}
+export type {
+	StudentAnalyticsHistoryItemDto as StudentAnalyticsHistoryItem,
+	StudentAnalyticsDto as StudentAnalyticsResponse,
+} from "@viaquiz/shared-types";
 
 export type RawClassroomQuizResult = Prisma.ParticipantGetPayload<{
 	include: {

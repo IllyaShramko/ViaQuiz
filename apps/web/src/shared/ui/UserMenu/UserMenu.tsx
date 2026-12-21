@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDownIcon, LogoutIcon, SettingsIcon, UserIcon } from '../../icons';
-import { getUserDisplayName, getUserInitials } from '../../../tools';
+import { ChevronDownIcon, LogoutIcon, SettingsIcon, UserIcon } from '../icons';
+import { getUserDisplayName, getUserInitials } from '../../tools';
 import type { UserMenuProps } from './UserMenu.types';
 import styles from './UserMenu.module.css';
 
-export function UserMenu({ user, onLogout }: UserMenuProps) {
+export function UserMenu({
+  user,
+  onLogout,
+  profilePath = '/profile',
+  settingsPath = '/settings',
+  fallbackName = 'Користувач',
+}: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
@@ -34,10 +40,10 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
     };
   }, [isOpen]);
 
-  const displayName = getUserDisplayName(user);
+  const displayName = getUserDisplayName(user, fallbackName);
   const initials = getUserInitials(user);
-  const isProfileActive = location.pathname === '/profile';
-  const isSettingsActive = location.pathname.startsWith('/settings');
+  const isProfileActive = location.pathname === profilePath;
+  const isSettingsActive = Boolean(settingsPath && location.pathname.startsWith(settingsPath));
 
   const handleClose = () => {
     setIsOpen(false);
@@ -79,7 +85,7 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
           </div>
 
           <Link
-            to="/profile"
+            to={profilePath}
             role="menuitem"
             className={`${styles.menuItem} ${isProfileActive ? styles.menuItemActive : ''}`}
             onClick={handleClose}
@@ -88,15 +94,17 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
             <span>Профіль</span>
           </Link>
 
-          <Link
-            to="/settings"
-            role="menuitem"
-            className={`${styles.menuItem} ${isSettingsActive ? styles.menuItemActive : ''}`}
-            onClick={handleClose}
-          >
-            <SettingsIcon size={15} className={styles.menuItemIcon} aria-hidden="true" />
-            <span>Налаштування</span>
-          </Link>
+          {settingsPath && (
+            <Link
+              to={settingsPath}
+              role="menuitem"
+              className={`${styles.menuItem} ${isSettingsActive ? styles.menuItemActive : ''}`}
+              onClick={handleClose}
+            >
+              <SettingsIcon size={15} className={styles.menuItemIcon} aria-hidden="true" />
+              <span>Налаштування</span>
+            </Link>
+          )}
 
           <div className={styles.divider} role="separator" />
 

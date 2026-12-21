@@ -136,6 +136,44 @@ export interface ClassroomDto {
 	};
 }
 
+export type GradeLevelKey = "high" | "sufficient" | "medium" | "initial";
+
+export interface StudentGradeLevelDto {
+	key: GradeLevelKey;
+	label: string;
+	range: string;
+	count: number;
+	percentage: number;
+}
+
+export interface StudentCourseBreakdownDto {
+	courseUuid: string | null;
+	courseName: string;
+	testsCount: number;
+	averageGrade: number;
+	accuracyPercentage: number;
+}
+
+export interface StudentAnalyticsHistoryItemDto {
+	id: number;
+	uuid: string;
+	resultUuid?: string;
+	roomUuid?: string;
+	date: string;
+	fullDate: string;
+	joinTime: string;
+	joinedAt: string;
+	score: number;
+	grade: number;
+	correctAnswersCount: number;
+	totalQuestionsCount: number;
+	accuracyPercentage: number;
+	quizTitle: string;
+	quizCoverImage: string | null;
+	courseUuid: string | null;
+	courseName: string;
+}
+
 export interface StudentAnalyticsDto {
 	student: {
 		id: number;
@@ -154,35 +192,28 @@ export interface StudentAnalyticsDto {
 		accuracyPercentage: number;
 		totalCorrectAnswers: number;
 		totalQuestions: number;
+		bestGrade: number;
+		lowestGrade: number;
+		gradeTrend: number | null;
 	};
 	charts: {
 		progress: {
 			categories: string[];
+			dates: string[];
 			grades: number[];
 			scores: number[];
 			quizTitles: string[];
+			accuracies: number[];
+			courseNames: string[];
 		};
 		distribution: {
 			labels: string[];
 			series: number[];
+			levels: StudentGradeLevelDto[];
 		};
 	};
-	history: Array<{
-		id: number;
-		uuid: string;
-		resultUuid?: string;
-		date: string;
-		fullDate: string;
-		joinTime: string;
-		joinedAt: string;
-		score: number;
-		grade: number;
-		correctAnswersCount: number;
-		totalQuestionsCount: number;
-		quizTitle: string;
-		quizCoverImage: string | null;
-		courseName: string;
-	}>;
+	courseBreakdown: StudentCourseBreakdownDto[];
+	history: StudentAnalyticsHistoryItemDto[];
 }
 
 export interface StudentDashboardDto {
@@ -198,6 +229,7 @@ export interface StudentDashboardDto {
 	stats: {
 		totalQuizzesPassed: number;
 		averageGrade: number;
+		accuracyPercentage: number;
 		coursesCount: number;
 	};
 	recentResults: Array<{
@@ -211,8 +243,10 @@ export interface StudentDashboardDto {
 		grade: number;
 		correctAnswersCount: number;
 		totalQuestionsCount: number;
+		accuracyPercentage: number;
 		quizTitle: string;
 		quizCoverImage: string | null;
+		courseUuid: string | null;
 		courseName: string;
 	}>;
 	courses: Array<{

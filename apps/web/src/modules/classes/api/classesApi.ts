@@ -148,12 +148,13 @@ export const classesApi = baseApi.injectEndpoints({
 
     getStudentAnalytics: builder.query<
       StudentAnalyticsDto,
-      { classUuid: string; studentUuid: string; from?: string; to?: string }
+      { classUuid: string; studentUuid: string; from?: string; to?: string; courseUuid?: string }
     >({
-      query: ({ classUuid, studentUuid, from, to }) => {
+      query: ({ classUuid, studentUuid, from, to, courseUuid }) => {
         const params = new URLSearchParams();
         if (from) params.append('from', from);
         if (to) params.append('to', to);
+        if (courseUuid) params.append('courseUuid', courseUuid);
         const qs = params.toString();
         return `/classrooms/${classUuid}/students/${studentUuid}${qs ? `?${qs}` : ''}`;
       },
