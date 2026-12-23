@@ -72,11 +72,6 @@ export {
 } from './DraftCard';
 
 export {
-  DraftCreateCard,
-  type DraftCreateCardProps,
-} from './DraftCreateCard';
-
-export {
   DraftsGrid,
   type DraftsGridProps,
 } from './DraftsGrid';

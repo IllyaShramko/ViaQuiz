@@ -1,4 +1,5 @@
-import { Button, Modal, WarningIcon, pluralizeQuestions } from '../../../../shared';
+import { Button, Modal, pluralizeQuestions } from '../../../../shared';
+import { WarningLineIcon } from '../editorIcons';
 import type { DeleteDraftModalProps } from './DeleteDraftModal.types';
 import styles from './DeleteDraftModal.module.css';
 
@@ -12,7 +13,7 @@ export function DeleteDraftModal({
   onConfirm,
 }: DeleteDraftModalProps) {
   const modalOpen = isOpen ?? Boolean(draft);
-  const displayName = draft?.name?.trim() || 'Новий квіз';
+  const displayName = draft?.name?.trim() || 'Нова вікторина';
   const questionsCount = draft?._count?.questions ?? draft?.questions?.length ?? 0;
 
   return (
@@ -35,7 +36,7 @@ export function DeleteDraftModal({
             }}
             disabled={isDeleting || !draft}
           >
-            {isDeleting ? 'Видалення...' : 'Видалити чернетку'}
+            {isDeleting ? 'Видалення' : 'Видалити'}
           </Button>
         </>
       }
@@ -43,14 +44,14 @@ export function DeleteDraftModal({
       {draft && (
         <div className={styles.content}>
           <p className={styles.message}>
-            Ви впевнені, що хочете видалити чернетку <strong>«{displayName}»</strong>? Цю дію неможливо скасувати.
+            Видалити чернетку <strong>«{displayName}»</strong>? Цю дію неможливо скасувати
           </p>
 
           {questionsCount > 0 && (
             <div className={styles.warningBox}>
-              <WarningIcon size={16} />
+              <WarningLineIcon size={16} />
               <span>
-                У чернетці вже збережено {pluralizeQuestions(questionsCount, true)} — вони будуть видалені безповоротно.
+                Збережено {pluralizeQuestions(questionsCount, true)} — вони будуть видалені безповоротно
               </span>
             </div>
           )}

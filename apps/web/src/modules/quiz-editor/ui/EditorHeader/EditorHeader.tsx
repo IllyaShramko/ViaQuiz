@@ -1,5 +1,10 @@
+import {
+  ArrowLeftLineIcon,
+  CheckLineIcon,
+  PublishLineIcon,
+  WarningLineIcon,
+} from '../editorIcons';
 import type { EditorHeaderProps } from './EditorHeader.types';
-import { ArrowIcon, PublicIcon, CheckIcon } from '../../../../shared';
 import styles from './EditorHeader.module.css';
 
 export function EditorHeader({
@@ -15,15 +20,21 @@ export function EditorHeader({
   const renderSaveStatus = () => {
     switch (saveStatus) {
       case 'saving':
-        return <span className={`${styles['save-status']} ${styles['saving']}`}>Зберігається...</span>;
+        return <span className={`${styles['save-status']} ${styles['saving']}`}>Збереження</span>;
       case 'saved':
         return (
           <span className={`${styles['save-status']} ${styles['saved']}`}>
-            <CheckIcon size={14} /> Збережено
+            <CheckLineIcon size={16} />
+            <span>Збережено</span>
           </span>
         );
       case 'error':
-        return <span className={`${styles['save-status']} ${styles['error']}`}>Помилка збереження</span>;
+        return (
+          <span className={`${styles['save-status']} ${styles['error']}`}>
+            <WarningLineIcon size={16} />
+            <span>Помилка збереження</span>
+          </span>
+        );
       default:
         return null;
     }
@@ -35,15 +46,19 @@ export function EditorHeader({
     <header className={styles['editor-header']}>
       <div className={styles['editor-header-left']}>
         <button type="button" className={styles['editor-back-btn']} onClick={onBack}>
-          <ArrowIcon width={16} height={16} />
-          <span>Назад</span>
+          <ArrowLeftLineIcon size={16} />
+          <span>Чернетки</span>
         </button>
+
+        <span className={styles['editor-divider']} aria-hidden="true" />
+
         <input
           type="text"
           className={styles['editor-quiz-name-input']}
           value={quizName}
           onChange={(e) => onNameChange(e.target.value)}
-          placeholder="Назва квізу"
+          placeholder="Назва вікторини"
+          aria-label="Назва вікторини"
         />
       </div>
 
@@ -59,12 +74,12 @@ export function EditorHeader({
             !hasQuestions
               ? 'Додайте хоча б одне питання для публікації'
               : !isDraft
-              ? 'Квіз уже опубліковано'
-              : 'Опублікувати квіз'
+                ? 'Вікторину уже опубліковано'
+                : 'Опублікувати вікторину'
           }
         >
-          <PublicIcon width={16} height={16} />
-          <span>{isPublishing ? 'Опублікування...' : (isDraft ? 'Опублікувати' : 'Опубліковано')}</span>
+          <PublishLineIcon size={16} />
+          <span>{isPublishing ? 'Публікація' : isDraft ? 'Опублікувати' : 'Опубліковано'}</span>
         </button>
       </div>
     </header>

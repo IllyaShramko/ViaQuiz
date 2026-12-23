@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
-import { Button, CloseIcon, Modal, PublicIcon, WarningIcon } from '../../../../shared';
+import { Button, Modal } from '../../../../shared';
+import { CloseLineIcon, PublishLineIcon, WarningLineIcon } from '../editorIcons';
 import {
   usePublishQuizMutation,
   useUpdateQuizMutation,
@@ -181,7 +182,7 @@ function PublishModalForm({
           role="alert"
         >
           <h3 className={styles.errorSummaryTitle}>
-            <WarningIcon size={15} />
+            <WarningLineIcon size={16} />
             <span>Неможливо опублікувати:</span>
           </h3>
           <ul className={styles.errorSummaryList}>
@@ -221,7 +222,7 @@ function PublishModalForm({
           name="name"
           type="text"
           className={`${styles.input} ${nameError ? styles.inputError : ''}`}
-          placeholder="Введіть назву вікторини..."
+          placeholder="Назва вікторини"
           value={name}
           onChange={(event) => {
             setName(event.target.value);
@@ -255,7 +256,7 @@ function PublishModalForm({
           id="publish-quiz-desc"
           name="description"
           className={styles.textarea}
-          placeholder="Коротко розкажіть, про що ця вікторина і для кого вона призначена..."
+          placeholder="Короткий опис теми та аудиторії"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           maxLength={PUBLISH_LIMITS.MAX_DESCRIPTION_LENGTH}
@@ -289,7 +290,7 @@ function PublishModalForm({
                 }}
                 aria-label={`Видалити тег ${tag}`}
               >
-                <CloseIcon size={11} />
+                <CloseLineIcon size={14} />
               </button>
             </span>
           ))}
@@ -302,7 +303,7 @@ function PublishModalForm({
               type="text"
               className={styles.tagsInput}
               placeholder={
-                keywords.length === 0 ? 'наприклад: історія, 9 клас' : 'додати тег...'
+                keywords.length === 0 ? 'Історія, 9 клас' : 'Додати тег'
               }
               value={keywordInput}
               maxLength={PUBLISH_LIMITS.MAX_KEYWORD_LENGTH}
@@ -341,10 +342,10 @@ export function PublishModal({
       if (res.data?.url) {
         return { url: res.data.url };
       }
-      return { error: 'Сервер не повернув посилання на зображення.' };
+      return { error: 'Сервер не повернув посилання на зображення' };
     } catch (err) {
       console.error('Failed to upload cover image:', err);
-      return { error: 'Помилка при завантаженні зображення. Спробуйте ще раз.' };
+      return { error: 'Помилка при завантаженні зображення' };
     }
   };
 
@@ -377,7 +378,7 @@ export function PublishModal({
       isBusy={isSubmitting}
       size="lg"
       title="Публікація вікторини"
-      subtitle="Заповніть інформацію, щоб гравці могли легко знайти ваш квіз"
+      subtitle="Назва, опис і теги для каталогу вікторин"
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
@@ -387,10 +388,11 @@ export function PublishModal({
             type="submit"
             form={formId}
             variant="primary"
+            className={styles.publishSubmitBtn}
             disabled={isSubmitting || isUploading}
           >
-            <PublicIcon width={15} height={15} />
-            <span>{isSubmitting ? 'Публікація...' : 'Опублікувати квіз'}</span>
+            <PublishLineIcon size={16} />
+            <span>{isSubmitting ? 'Публікація' : 'Опублікувати'}</span>
           </Button>
         </>
       }

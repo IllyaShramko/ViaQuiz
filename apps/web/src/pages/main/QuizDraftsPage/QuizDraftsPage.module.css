@@ -1,7 +1,28 @@
 .page {
+  --vq-bg-deep: #0f0f10;
+  --color-bg: #141415;
+  --color-bg-elevated: #19191b;
+  --color-bg-surface: #232325;
+  --color-bg-hover: #2a2a2d;
+  --color-border: rgba(237, 237, 237, 0.08);
+  --vq-hairline-strong: rgba(237, 237, 237, 0.14);
+  --color-text-primary: #ededed;
+  --color-text-secondary: #a1a1a6;
+  --color-text-muted: #85858b;
+  --color-accent: #863bff;
+  --color-accent-hover: #752ce8;
+  --color-border-focus: #863bff;
+  --color-success: #4cc38a;
+  --color-error: #e5484d;
+  --color-warning: #e5a93c;
+  --vq-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --vq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
   min-height: 100vh;
-  background-color: var(--color-bg, #0a0a0f);
-  color: var(--color-text-primary, #f0f0f5);
+  min-height: 100dvh;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
   display: flex;
   flex-direction: column;
 }
@@ -9,48 +30,70 @@
 .main {
   flex: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 36px 24px 56px;
+  padding: 32px 32px 48px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  animation: fadeRise 320ms var(--vq-ease) both;
+}
+
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .headerActions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .createActionBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 14px;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: var(--color-accent, #863bff);
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 600;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: none;
+  background-color: #ededed;
+  color: #0f0f10;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background-color var(--transition-fast, 150ms ease-in-out),
-    border-color var(--transition-fast, 150ms ease-in-out),
-    transform 100ms ease;
+    background-color 150ms var(--vq-ease),
+    transform 120ms var(--vq-ease);
 }
 
 .createActionBtn:hover:not(:disabled) {
-  background: var(--color-accent-hover, #9b5cff);
-  border-color: rgba(255, 255, 255, 0.2);
+  background-color: #ffffff;
 }
 
 .createActionBtn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.98);
+}
+
+.createActionBtn:focus {
+  outline: none;
+}
+
+.createActionBtn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .createActionBtn:disabled {
@@ -63,33 +106,51 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.28);
-  color: #fca5a5;
-  font-size: 0.85rem;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(229, 72, 77, 0.32);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .dismissErrorBtn {
-  background: transparent;
+  height: 28px;
+  padding: 0 8px;
   border: none;
-  color: #fca5a5;
-  font-size: 0.8125rem;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-error);
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 6px;
   flex-shrink: 0;
+  transition: background-color 150ms var(--vq-ease);
 }
 
 .dismissErrorBtn:hover {
-  background: rgba(239, 68, 68, 0.14);
+  background-color: rgba(229, 72, 77, 0.14);
+}
+
+.dismissErrorBtn:focus {
+  outline: none;
+}
+
+.dismissErrorBtn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 720px) {
   .main {
     padding: 24px 16px 40px;
     gap: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main {
+    animation: none;
   }
 }

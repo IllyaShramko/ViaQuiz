@@ -53,15 +53,17 @@ export function TeacherMainPage() {
         onClear={() => setSearchTerm('')}
       />
 
-      <TeacherQuizzesHeader total={total} />
+      <section className={styles['teacher-catalog-section']}>
+        <TeacherQuizzesHeader total={total} />
 
-      <TeacherQuizzesGrid
-        quizzes={quizzes}
-        isLoading={isGridLoading}
-        isError={isError}
-        onCardClick={handleCardClick}
-        onRetry={refetch}
-      />
+        <TeacherQuizzesGrid
+          quizzes={quizzes}
+          isLoading={isGridLoading}
+          isError={isError}
+          onCardClick={handleCardClick}
+          onRetry={refetch}
+        />
+      </section>
 
       <TeacherPagination
         page={page}

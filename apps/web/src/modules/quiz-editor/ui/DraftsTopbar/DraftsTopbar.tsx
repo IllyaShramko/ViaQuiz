@@ -1,4 +1,4 @@
-import { ArrowIcon } from '../../../../shared';
+import { ArrowLeftLineIcon } from '../editorIcons';
 import type { DraftsTopbarProps } from './DraftsTopbar.types';
 import styles from './DraftsTopbar.module.css';
 
@@ -6,8 +6,8 @@ export function DraftsTopbar({
   draftsCount,
   maxDrafts,
   onBack,
-  title = 'Конструктор вікторин',
-  backText = 'До панелі вчителя',
+  title = 'Конструктор',
+  backText = 'До панелі',
 }: DraftsTopbarProps) {
   const isFull = draftsCount >= maxDrafts;
 
@@ -19,20 +19,20 @@ export function DraftsTopbar({
           className={styles.backButton}
           onClick={onBack}
         >
-          <ArrowIcon width={15} height={15} />
+          <ArrowLeftLineIcon size={16} />
           <span>{backText}</span>
         </button>
-      </div>
 
-      <div className={styles.center}>
-        <h1 className={styles.title}>{title}</h1>
+        <span className={styles.divider} aria-hidden="true" />
+        <span className={styles.sectionTitle}>{title}</span>
       </div>
 
       <div className={styles.right}>
         <div
-          className={`${styles.counterPill} ${isFull ? styles.isFull : ''}`}
+          className={`${styles.slotMeter} ${isFull ? styles.isFull : ''}`}
           aria-label={`Чернетки: ${draftsCount} з ${maxDrafts}`}
         >
+          <span className={styles.slotLabel}>Чернетки</span>
           <span className={styles.slotTrack} aria-hidden="true">
             {Array.from({ length: maxDrafts }, (_, idx) => (
               <span
@@ -41,8 +41,8 @@ export function DraftsTopbar({
               />
             ))}
           </span>
-          <span>
-            Чернетки: <strong>{draftsCount}</strong> / {maxDrafts}
+          <span className={styles.slotRatio}>
+            <span className={styles.slotCount}>{draftsCount}</span> / {maxDrafts}
           </span>
         </div>
       </div>

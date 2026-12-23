@@ -13,50 +13,31 @@
   min-width: 0;
 }
 
-.titleRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
 .title {
   margin: 0;
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: var(--color-text-primary, #f0f0f5);
-}
-
-.capacityBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: var(--radius-full, 9999px);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--color-border, #2a2a3a);
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.78rem;
+  font-size: 28px;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.capacityBadgeFull {
-  background: rgba(245, 158, 11, 0.08);
-  border-color: rgba(245, 158, 11, 0.28);
-  color: #fbbf24;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
 }
 
 .subtitle {
   margin: 0;
-  font-size: 0.875rem;
-  color: var(--color-text-secondary, #9090a8);
-  line-height: 1.45;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-text-secondary);
 }
 
 .rightSlot {
   display: flex;
   align-items: center;
   flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 24px;
+  }
 }

@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { MAX_QUESTION_VARIANTS, MIN_QUESTION_VARIANTS } from '@viaquiz/shared-types';
+import { CheckLineIcon, CloseLineIcon, PlusLineIcon } from '../editorIcons';
 import type { VariantEditorProps } from './VariantEditor.types';
-import { CloseIcon, PlusIcon, CheckIcon } from '../../../../shared';
 import styles from './VariantEditor.module.css';
 
-const COLORS = [
-  '#2563eb', '#d97706', '#16a34a', '#db2777', '#7c3aed', '#0891b2'
-];
+// Matches the live gameplay answer tile palette in game-session
+const COLORS = ['#2b69dc', '#c66d0d', '#21964b', '#d02866', '#7e3de0', '#148ba6'];
+const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export function VariantEditor({ variants, questionType, onChange }: VariantEditorProps) {
   // Ensure we have at least 4 empty variants for new questions
@@ -17,8 +17,8 @@ export function VariantEditor({ variants, questionType, onChange }: VariantEdito
           text: '',
           type: 'TEXT',
           isCorrect: false,
-          order: i
-        }))
+          order: i,
+        })),
       );
     }
   }, [variants.length, onChange]);
@@ -34,11 +34,13 @@ export function VariantEditor({ variants, questionType, onChange }: VariantEdito
     if (questionType === 'ONE_ANSWER') {
       const newVariants = variants.map((v, i) => ({
         ...v,
-        isCorrect: i === index
+        isCorrect: i === index,
       }));
       onChange(newVariants);
     } else {
-      const newVariants = variants.map((v, i) => (i === index ? { ...v, isCorrect: !v.isCorrect } : v));
+      const newVariants = variants.map((v, i) =>
+        i === index ? { ...v, isCorrect: !v.isCorrect } : v,
+      );
       onChange(newVariants);
     }
   };
@@ -57,17 +59,27 @@ export function VariantEditor({ variants, questionType, onChange }: VariantEdito
         text: '',
         type: 'TEXT',
         isCorrect: false,
-        order: variants.length
-      }
+        order: variants.length,
+      },
     ]);
   };
 
   return (
     <div className={styles['variant-editor']}>
+      <div className={styles['variant-header']}>
+        <span className={styles['variant-header-title']}>Варіанти відповідей</span>
+        <span className={styles['variant-header-hint']}>
+          {questionType === 'ONE_ANSWER'
+            ? 'Оберіть одну правильну'
+            : 'Оберіть одну або кілька правильних'}
+        </span>
+      </div>
+
       <div className={styles['variant-grid']}>
         {variants.map((variant, index) => {
           const isCorrect = variant.isCorrect;
           const color = COLORS[index % COLORS.length];
+          const optionKey = OPTION_KEYS[index] ?? String(index + 1);
 
           return (
             <div
@@ -75,31 +87,40 @@ export function VariantEditor({ variants, questionType, onChange }: VariantEdito
               className={`${styles['variant-card']} ${isCorrect ? styles['is-correct'] : ''}`}
               style={{ '--variant-color': color } as React.CSSProperties}
             >
-              <div className={styles['variant-color-stripe']} />
+              <div className={styles['variant-color-stripe']} aria-hidden="true" />
+              <span className={styles['variant-keycap']} aria-hidden="true">
+                {optionKey}
+              </span>
               <input
                 type="text"
                 className={styles['variant-input']}
-                placeholder={`Варіант відповіді ${index + 1}`}
+                placeholder={`Варіант ${optionKey}`}
+                aria-label={`Варіант відповіді ${optionKey}`}
                 value={variant.text || ''}
                 onChange={(e) => handleUpdateText(index, e.target.value)}
               />
               <div className={styles['variant-actions']}>
                 <button
                   type="button"
-                  className={`${styles['variant-correct-toggle']} ${isCorrect ? styles['is-active'] : ''}`}
+                  className={styles['variant-correct-toggle']}
                   onClick={() => handleToggleCorrect(index)}
-                  title={isCorrect ? 'Правильна відповідь (клікніть щоб зняти)' : 'Позначити як правильну'}
-                  aria-label={isCorrect ? 'Зняти правильну відповідь' : 'Позначити як правильну'}
+                  aria-pressed={isCorrect}
+                  title={
+                    isCorrect
+                      ? 'Правильна відповідь (натисніть, щоб зняти)'
+                      : 'Позначити як правильну'
+                  }
+                  aria-label={
+                    isCorrect
+                      ? `Зняти позначку правильної відповіді для варіанта ${optionKey}`
+                      : `Позначити варіант ${optionKey} як правильний`
+                  }
                 >
-                  {questionType === 'ONE_ANSWER' ? (
-                    <div className={`${styles['radio-indicator']} ${isCorrect ? styles['active'] : ''}`}>
-                      {isCorrect && <CheckIcon size={14} className={styles['indicator-check']} />}
-                    </div>
-                  ) : (
-                    <div className={`${styles['checkbox-indicator']} ${isCorrect ? styles['active'] : ''}`}>
-                      {isCorrect && <CheckIcon size={14} className={styles['indicator-check']} />}
-                    </div>
-                  )}
+                  <span
+                    className={`${questionType === 'ONE_ANSWER' ? styles['radio-indicator'] : styles['checkbox-indicator']} ${isCorrect ? styles['active'] : ''}`}
+                  >
+                    {isCorrect && <CheckLineIcon size={14} className={styles['indicator-check']} />}
+                  </span>
                 </button>
                 {variants.length > MIN_QUESTION_VARIANTS && (
                   <button
@@ -107,9 +128,9 @@ export function VariantEditor({ variants, questionType, onChange }: VariantEdito
                     className={styles['variant-delete-btn']}
                     onClick={() => handleDelete(index)}
                     title="Видалити варіант"
-                    aria-label="Видалити варіант"
+                    aria-label={`Видалити варіант ${optionKey}`}
                   >
-                    <CloseIcon width={14} height={14} />
+                    <CloseLineIcon size={14} />
                   </button>
                 )}
               </div>
@@ -117,9 +138,10 @@ export function VariantEditor({ variants, questionType, onChange }: VariantEdito
           );
         })}
       </div>
+
       {variants.length < MAX_QUESTION_VARIANTS && (
         <button type="button" className={styles['variant-add-btn']} onClick={handleAdd}>
-          <PlusIcon width={16} height={16} />
+          <PlusLineIcon size={16} />
           <span>Додати варіант</span>
         </button>
       )}

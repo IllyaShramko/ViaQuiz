@@ -48,7 +48,6 @@ export {
   DraftsHero,
   DraftsToolbar,
   DraftCard,
-  DraftCreateCard,
   DraftsGrid,
   DeleteDraftModal,
   type QuizEditorLayoutProps,
@@ -68,7 +67,6 @@ export {
   type DraftSortField,
   type DraftSortOrder,
   type DraftCardProps,
-  type DraftCreateCardProps,
   type DraftsGridProps,
   type DeleteDraftModalProps,
 } from './ui';

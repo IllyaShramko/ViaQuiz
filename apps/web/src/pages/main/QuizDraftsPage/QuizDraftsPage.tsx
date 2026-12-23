@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PlusIcon } from '../../../shared';
 import {
   useGetMyDraftsQuery,
   useCreateQuizMutation,
@@ -16,6 +15,7 @@ import {
   type DraftSortOrder,
   type EditorQuiz,
 } from '../../../modules/quiz-editor';
+import { PlusLineIcon } from '../../../modules/quiz-editor/ui/editorIcons';
 import styles from './QuizDraftsPage.module.css';
 
 const MAX_DRAFTS = 3;
@@ -56,7 +56,7 @@ export function QuizDraftsPage() {
       navigate(`/quiz/${newQuiz.uuid}/edit`);
     } catch (err) {
       console.error('Failed to create new draft:', err);
-      setActionError('Не вдалося створити нову чернетку. Спробуйте ще раз.');
+      setActionError('Не вдалося створити нову чернетку');
     }
   };
 
@@ -79,7 +79,7 @@ export function QuizDraftsPage() {
     } catch (err: unknown) {
       console.error('Failed to delete draft:', err);
       const apiErr = err as { data?: { message?: string } };
-      setDeleteError(apiErr?.data?.message || 'Не вдалося видалити чернетку. Спробуйте пізніше.');
+      setDeleteError(apiErr?.data?.message || 'Не вдалося видалити чернетку');
     } finally {
       setDeletingId(null);
     }
@@ -94,7 +94,7 @@ export function QuizDraftsPage() {
       setIsPublishModalOpen(true);
     } catch (err) {
       console.error('Failed to load draft for publishing:', err);
-      setActionError('Не вдалося завантажити чернетку для публікації.');
+      setActionError('Не вдалося завантажити чернетку для публікації');
     } finally {
       setPublishingId(null);
     }
@@ -134,11 +134,11 @@ export function QuizDraftsPage() {
                   title={
                     !canCreateMore
                       ? `Досягнуто ліміту у ${MAX_DRAFTS} чернетки`
-                      : 'Створити нову чернетку'
+                      : 'Створити нову вікторину'
                   }
                 >
-                  <PlusIcon size={15} />
-                  <span>{isCreating ? 'Створення...' : 'Створити квіз'}</span>
+                  <PlusLineIcon size={16} />
+                  <span>{isCreating ? 'Створення' : 'Створити вікторину'}</span>
                 </button>
               </div>
             ) : undefined

@@ -1,11 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import {
-  BinIcon,
   LogoIcon,
-  UploadIcon,
   closeTopLayerPopover,
   ensureHintPopoverFallback,
 } from '../../../../shared';
+import { HelpLineIcon, TrashLineIcon, UploadLineIcon } from '../editorIcons';
 import type { QuizCoverFieldProps } from './QuizCoverField.types';
 import styles from './QuizCoverField.module.css';
 
@@ -206,7 +205,7 @@ export function QuizCoverField({
             }}
             {...triggerProps}
           >
-            ?
+            <HelpLineIcon size={14} />
           </button>
 
           <div
@@ -224,7 +223,7 @@ export function QuizCoverField({
           >
             <div className={styles.popoverHeader}>
               <span className={styles.popoverTitle}>Прев&apos;ю на сторінках сайту</span>
-              <span className={styles.popoverSub}>object-fit: cover</span>
+              <span className={styles.popoverSub}>Автообрізка по центру</span>
             </div>
 
             <div className={styles.previewGrid}>
@@ -263,8 +262,8 @@ export function QuizCoverField({
 
             <p className={styles.popoverNote}>
               {coverImg
-                ? 'Перевірте, чи важливі деталі залишаються в центрі у вузькому форматі.'
-                : 'Завантажте зображення, щоб перевірити обрізку в обох форматах.'}
+                ? 'Перевірте, чи важливі деталі залишаються в центрі у вузькому форматі'
+                : 'Завантажте зображення, щоб перевірити обрізку в обох форматах'}
             </p>
           </div>
         </div>
@@ -303,22 +302,22 @@ export function QuizCoverField({
                 <img src={coverImg} alt="Обкладинка вікторини" className={styles.coverImage} />
                 {!isUploading && (
                   <span className={styles.thumbHoverScrim} aria-hidden="true">
-                    <UploadIcon size={15} />
+                    <UploadLineIcon size={16} />
                     <span>Змінити</span>
                   </span>
                 )}
               </>
             ) : (
               <span className={styles.thumbPlaceholder}>
-                <UploadIcon size={22} />
-                <span>16:9</span>
+                <UploadLineIcon size={16} />
+                <span className={styles.thumbRatio}>16:9</span>
               </span>
             )}
 
             {isUploading && (
               <span className={styles.thumbLoading}>
-                <span className={styles.spinner} />
-                <span>Завантаження...</span>
+                <span className={styles.spinner} aria-hidden="true" />
+                <span>Завантаження</span>
               </span>
             )}
           </span>
@@ -330,7 +329,7 @@ export function QuizCoverField({
               <div className={styles.controlsText}>
                 <p className={styles.controlsTitle}>Обкладинка готова</p>
                 <p className={styles.controlsDesc}>
-                  Наведіть на «?», щоб перевірити, як кадр обрізається у 16:9 та 1:1.
+                  Наведіть на іконку підказки, щоб перевірити кадр у 16:9 та 1:1
                 </p>
               </div>
               <div className={styles.actionsRow}>
@@ -340,7 +339,7 @@ export function QuizCoverField({
                   onClick={handlePickFile}
                   disabled={isUploading}
                 >
-                  <UploadIcon size={14} />
+                  <UploadLineIcon size={16} />
                   <span>Змінити</span>
                 </button>
                 <button
@@ -349,7 +348,7 @@ export function QuizCoverField({
                   onClick={onRemoveCover}
                   disabled={isUploading}
                 >
-                  <BinIcon size={13} />
+                  <TrashLineIcon size={16} />
                   <span>Видалити</span>
                 </button>
               </div>
@@ -367,7 +366,7 @@ export function QuizCoverField({
                   onClick={handlePickFile}
                   disabled={isUploading}
                 >
-                  <UploadIcon size={14} />
+                  <UploadLineIcon size={16} />
                   <span>Обрати обкладинку</span>
                 </button>
               </div>

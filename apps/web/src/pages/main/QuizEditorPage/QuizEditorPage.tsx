@@ -21,8 +21,10 @@ export function QuizEditorPage() {
   if (!uuid) {
     return (
       <div className={styles['quiz-editor-error']}>
-        <h2>Невірний ідентифікатор квізу</h2>
-        <button onClick={() => navigate('/dashboard')}>Повернутись</button>
+        <h2>Невірний ідентифікатор вікторини</h2>
+        <button type="button" onClick={() => navigate('/dashboard')}>
+          Повернутись
+        </button>
       </div>
     );
   }
@@ -30,8 +32,8 @@ export function QuizEditorPage() {
   if (isLoading) {
     return (
       <div className={styles['quiz-editor-loading']}>
-        <div className={styles['quiz-editor-spinner']} />
-        <span>Завантаження квізу...</span>
+        <div className={styles['quiz-editor-spinner']} aria-hidden="true" />
+        <span>Завантаження вікторини</span>
       </div>
     );
   }
@@ -39,9 +41,11 @@ export function QuizEditorPage() {
   if (isError || !quiz) {
     return (
       <div className={styles['quiz-editor-error']}>
-        <h2>Не вдалося завантажити квіз</h2>
+        <h2>Не вдалося завантажити вікторину</h2>
         <p>{(error as { data?: { message?: string } })?.data?.message || 'Невідома помилка'}</p>
-        <button onClick={() => navigate('/dashboard')}>Повернутись</button>
+        <button type="button" onClick={() => navigate('/dashboard')}>
+          Повернутись
+        </button>
       </div>
     );
   }
@@ -51,8 +55,10 @@ export function QuizEditorPage() {
     return (
       <div className={styles['quiz-editor-error']}>
         <h2>Доступ заборонено</h2>
-        <p>Ви не є автором цього квізу.</p>
-        <button onClick={() => navigate('/dashboard')}>Повернутись</button>
+        <p>Ви не є автором цієї вікторини</p>
+        <button type="button" onClick={() => navigate('/dashboard')}>
+          Повернутись
+        </button>
       </div>
     );
   }

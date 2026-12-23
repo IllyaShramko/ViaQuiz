@@ -1,93 +1,154 @@
 .teacher-hero-search {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  margin-bottom: 2.25rem;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   padding: 0;
+  margin: 0;
 }
 
 .teacher-hero-search__title {
-  font-size: clamp(1.75rem, 3.5vw, 2.35rem);
-  font-weight: 800;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
   letter-spacing: -0.02em;
-  color: var(--color-text-primary, #f0f0f5);
-  margin-bottom: 1.25rem;
+  color: var(--color-text-primary, #ededed);
+  margin: 0;
 }
 
 .teacher-search-box {
   width: 100%;
-  max-width: 680px;
-  height: 52px;
-  min-height: 52px;
+  max-width: 400px;
+  height: 40px;
+  min-height: 40px;
   box-sizing: border-box;
-  background-color: #ffffff;
-  border-radius: var(--radius-full, 9999px);
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  border-radius: 8px;
   display: flex;
   align-items: center;
-  padding: 0 0.75rem 0 1.25rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  transition: transform var(--transition-fast, 150ms ease), box-shadow var(--transition-fast, 150ms ease);
+  gap: 8px;
+  padding: 0 12px;
+  transition:
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.teacher-search-box:hover {
+  border-color: var(--vq-hairline-strong, rgba(237, 237, 237, 0.14));
 }
 
 .teacher-search-box:focus-within {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(134, 59, 255, 0.25);
+  background-color: var(--color-bg-surface, #232325);
+  border-color: var(--color-accent, #863bff);
 }
 
 .teacher-search-icon {
-  width: 22px;
-  height: 22px;
-  color: #64748b;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted, #85858b);
   flex-shrink: 0;
-  margin-right: 0.75rem;
 }
 
 .teacher-search-input {
   flex: 1;
+  min-width: 0;
   height: 100%;
   border: none;
   background: transparent;
-  color: #1e293b;
-  font-size: 1rem;
-  font-weight: 500;
+  color: var(--color-text-primary, #ededed);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
   outline: none;
-  box-shadow: none;
+}
+
+.teacher-search-input::-webkit-search-cancel-button {
+  display: none;
 }
 
 .teacher-search-input:focus,
 .teacher-search-input:focus-visible {
   outline: none;
-  box-shadow: none;
 }
 
 .teacher-search-input::placeholder {
-  color: #94a3b8;
+  color: var(--color-text-muted, #85858b);
+}
+
+.teacher-search-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background-color: var(--color-bg-surface, #232325);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  color: var(--color-text-muted, #85858b);
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.teacher-search-box:focus-within .teacher-search-keycap {
+  display: none;
 }
 
 .teacher-search-clear-btn {
-  width: 28px;
-  height: 28px;
-  display: flex;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--color-text-muted, #85858b);
   cursor: pointer;
-  border-radius: var(--radius-full, 9999px);
+  border-radius: 4px;
   padding: 0;
   flex-shrink: 0;
   line-height: 1;
-  transition: color var(--transition-fast, 150ms ease), background-color var(--transition-fast, 150ms ease);
+  transition:
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .teacher-search-clear-btn:hover {
-  color: #0f172a;
-  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--color-text-primary, #ededed);
+  background-color: var(--color-bg-hover, #2a2a2d);
+}
+
+.teacher-search-clear-btn:focus {
+  outline: none;
+}
+
+.teacher-search-clear-btn:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }
 
 .teacher-search-clear-btn svg {
   width: 14px;
   height: 14px;
+}
+
+@media (max-width: 768px) {
+  .teacher-hero-search {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .teacher-search-box {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .teacher-hero-search__title {
+    font-size: 24px;
+  }
 }

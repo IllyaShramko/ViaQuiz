@@ -1,8 +1,29 @@
 .quiz-editor-layout {
+  --vq-bg-deep: #0f0f10;
+  --color-bg: #141415;
+  --color-bg-elevated: #19191b;
+  --color-bg-surface: #232325;
+  --color-bg-hover: #2a2a2d;
+  --color-border: rgba(237, 237, 237, 0.08);
+  --vq-hairline-strong: rgba(237, 237, 237, 0.14);
+  --color-text-primary: #ededed;
+  --color-text-secondary: #a1a1a6;
+  --color-text-muted: #85858b;
+  --color-accent: #863bff;
+  --color-accent-hover: #752ce8;
+  --color-border-focus: #863bff;
+  --color-success: #4cc38a;
+  --color-error: #e5484d;
+  --color-warning: #e5a93c;
+  --vq-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --vq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
   display: flex;
   flex-direction: column;
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
   background-color: var(--color-bg);
   color: var(--color-text-primary);
   overflow: hidden;
@@ -11,19 +32,28 @@
 .quiz-editor-body {
   display: flex;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
 .quiz-editor-main {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .quiz-editor-body {
     flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .quiz-editor-main {
+    overflow-y: visible;
+    flex: 1 0 auto;
   }
 }

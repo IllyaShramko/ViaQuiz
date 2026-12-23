@@ -54,10 +54,10 @@ export type PublishQuizFormData = z.infer<typeof publishQuizSchema>;
 
 export function validateCoverFile(file: File): string | null {
   if (!file.type.startsWith('image/')) {
-    return 'Будь ласка, оберіть файл зображення (PNG, JPG, WebP або GIF).';
+    return 'Оберіть файл зображення (PNG, JPG, WebP або GIF)';
   }
   if (file.size > PUBLISH_LIMITS.MAX_COVER_SIZE_BYTES) {
-    return 'Розмір обкладинки не повинен перевищувати 5 МБ.';
+    return 'Розмір обкладинки не повинен перевищувати 5 МБ';
   }
   return null;
 }

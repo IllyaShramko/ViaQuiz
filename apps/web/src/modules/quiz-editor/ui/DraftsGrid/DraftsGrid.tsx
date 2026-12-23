@@ -1,4 +1,5 @@
-import { LogoIcon, PlusIcon, WarningIcon } from '../../../../shared';
+import { LogoIcon } from '../../../../shared';
+import { PlusLineIcon, WarningLineIcon } from '../editorIcons';
 import { DraftCard } from '../DraftCard';
 import type { DraftsGridProps } from './DraftsGrid.types';
 import styles from './DraftsGrid.module.css';
@@ -40,9 +41,9 @@ export function DraftsGrid({
   if (isError) {
     return (
       <div className={styles.errorCard}>
-        <h3 className={styles.errorTitle}>Не вдалося завантажити чернетки</h3>
+        <h2 className={styles.errorTitle}>Не вдалося завантажити чернетки</h2>
         <p className={styles.errorText}>
-          Перевірте з&apos;єднання з інтернетом та спробуйте ще раз.
+          Перевірте з&apos;єднання з мережею та повторіть спробу
         </p>
         {onRetry && (
           <button type="button" className={styles.retryBtn} onClick={onRetry}>
@@ -57,11 +58,11 @@ export function DraftsGrid({
     return (
       <div className={styles.emptyCard}>
         <div className={styles.emptyIconChip} aria-hidden="true">
-          <LogoIcon size={22} />
+          <LogoIcon size={20} />
         </div>
-        <h3 className={styles.emptyTitle}>Чернеток поки немає</h3>
+        <h2 className={styles.emptyTitle}>Чернеток поки немає</h2>
         <p className={styles.emptyText}>
-          Створіть новий квіз з чистого аркуша — у конструкторі можна зберігати до {maxDrafts} чернеток одночасно.
+          У конструкторі можна зберігати до {maxDrafts} чернеток одночасно
         </p>
         <button
           type="button"
@@ -69,8 +70,8 @@ export function DraftsGrid({
           onClick={onCreateNew}
           disabled={isCreating}
         >
-          <PlusIcon size={16} />
-          <span>{isCreating ? 'Створення...' : 'Створити новий квіз'}</span>
+          <PlusLineIcon size={16} />
+          <span>{isCreating ? 'Створення' : 'Створити вікторину'}</span>
         </button>
       </div>
     );
@@ -81,10 +82,10 @@ export function DraftsGrid({
       {!canCreateMore && (
         <div className={styles.limitBanner} role="status">
           <span className={styles.limitBannerIcon} aria-hidden="true">
-            <WarningIcon size={16} />
+            <WarningLineIcon size={16} />
           </span>
           <span>
-            <strong>Ліміт чернеток ({drafts.length} / {maxDrafts}):</strong> опублікуйте або видаліть одну з них, щоб створити нову вікторину.
+            Досягнуто ліміту чернеток — опублікуйте або видаліть одну, щоб створити нову
           </span>
         </div>
       )}

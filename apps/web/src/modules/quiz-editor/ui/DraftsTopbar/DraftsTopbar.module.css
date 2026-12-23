@@ -1,12 +1,13 @@
 .topbar {
   height: 60px;
-  background-color: var(--color-bg-elevated, #12121a);
-  border-bottom: 1px solid var(--color-border, #2a2a3a);
+  min-height: 60px;
+  background-color: var(--vq-bg-deep);
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 24px;
+  gap: 16px;
+  padding: 0 32px;
   position: sticky;
   top: 0;
   z-index: 40;
@@ -15,6 +16,7 @@
 .left {
   display: flex;
   align-items: center;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -22,92 +24,116 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  height: 36px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #2a2a3a);
-  background: transparent;
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.84rem;
-  font-weight: 500;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background-color var(--transition-fast, 150ms ease-in-out),
-    border-color var(--transition-fast, 150ms ease-in-out),
-    color var(--transition-fast, 150ms ease-in-out);
+    background-color 150ms var(--vq-ease),
+    border-color 150ms var(--vq-ease),
+    color 150ms var(--vq-ease),
+    transform 120ms var(--vq-ease);
 }
 
 .backButton:hover {
-  background-color: var(--color-bg-surface, #1a1a26);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: var(--color-text-primary, #f0f0f5);
+  background-color: var(--color-bg-surface);
+  border-color: var(--vq-hairline-strong);
+  color: var(--color-text-primary);
 }
 
-.center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.backButton:active {
+  transform: scale(0.98);
 }
 
-.title {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--color-text-primary, #f0f0f5);
+.backButton:focus {
+  outline: none;
+}
+
+.backButton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.divider {
+  width: 1px;
+  height: 16px;
+  background-color: var(--color-border);
+  flex-shrink: 0;
+}
+
+.sectionTitle {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 
 .right {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
-.counterPill {
+.slotMeter {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 32px;
-  padding: 0 12px;
-  background-color: var(--color-bg-surface, #1a1a26);
-  border: 1px solid var(--color-border, #2a2a3a);
-  border-radius: var(--radius-full, 9999px);
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary, #9090a8);
-  font-variant-numeric: tabular-nums;
+  gap: 12px;
   white-space: nowrap;
 }
 
-.counterPill strong {
-  color: var(--color-text-primary, #f0f0f5);
-  font-weight: 600;
+.slotLabel {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--color-text-muted);
 }
 
 .slotTrack {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
 }
 
 .slotPip {
-  width: 10px;
+  width: 12px;
   height: 4px;
-  border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.12);
-  transition: background-color var(--transition-fast, 150ms ease-in-out);
+  border-radius: 2px;
+  background-color: rgba(237, 237, 237, 0.12);
+  transition: background-color 150ms var(--vq-ease);
 }
 
 .slotPipFilled {
-  background-color: var(--color-accent, #863bff);
+  background-color: var(--color-accent);
 }
 
 .isFull .slotPipFilled {
-  background-color: var(--color-warning, #f59e0b);
+  background-color: var(--color-warning);
 }
 
-.isFull {
-  border-color: rgba(245, 158, 11, 0.3);
+.slotRatio {
+  font-family: var(--vq-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.slotCount {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+.isFull .slotCount {
+  color: var(--color-warning);
 }
 
 @media (max-width: 720px) {
@@ -115,7 +141,9 @@
     padding: 0 16px;
   }
 
-  .center {
+  .divider,
+  .sectionTitle,
+  .slotLabel {
     display: none;
   }
 }

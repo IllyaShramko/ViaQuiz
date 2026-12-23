@@ -1,4 +1,9 @@
-import { ClockIcon, CalendarIcon } from '../../../../shared';
+import {
+  CalendarLineIcon,
+  ClockLineIcon,
+  SortAscLineIcon,
+  SortDescLineIcon,
+} from '../editorIcons';
 import type { DraftsToolbarProps } from './DraftsToolbar.types';
 import styles from './DraftsToolbar.module.css';
 
@@ -18,7 +23,7 @@ export function DraftsToolbar({
           className={`${styles.tabButton} ${sortBy === 'updatedAt' ? styles.isActive : ''}`}
           onClick={() => onSortByChange('updatedAt')}
         >
-          <ClockIcon size={13} />
+          <ClockLineIcon size={16} />
           <span>За оновленням</span>
         </button>
 
@@ -29,7 +34,7 @@ export function DraftsToolbar({
           className={`${styles.tabButton} ${sortBy === 'createdAt' ? styles.isActive : ''}`}
           onClick={() => onSortByChange('createdAt')}
         >
-          <CalendarIcon size={13} />
+          <CalendarLineIcon size={16} />
           <span>За створенням</span>
         </button>
       </div>
@@ -41,7 +46,8 @@ export function DraftsToolbar({
         title={sortOrder === 'desc' ? 'Спочатку новіші' : 'Спочатку старіші'}
         aria-label={sortOrder === 'desc' ? 'Спочатку новіші' : 'Спочатку старіші'}
       >
-        <span>{sortOrder === 'desc' ? '↓ Новіші' : '↑ Старіші'}</span>
+        {sortOrder === 'desc' ? <SortDescLineIcon size={16} /> : <SortAscLineIcon size={16} />}
+        <span>{sortOrder === 'desc' ? 'Новіші' : 'Старіші'}</span>
       </button>
     </div>
   );

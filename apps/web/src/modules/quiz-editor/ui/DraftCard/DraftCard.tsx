@@ -1,22 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
+import { LogoIcon, pluralizeQuestions } from '../../../../shared';
 import {
-  ArrowRightIcon,
-  BinIcon,
-  CalendarIcon,
-  ClockIcon,
-  EditIcon,
-  LogoIcon,
-  OneAnswerIcon,
-  PublicIcon,
-  pluralizeQuestions,
-} from '../../../../shared';
+  ArrowRightLineIcon,
+  CalendarLineIcon,
+  ClockLineIcon,
+  EditLineIcon,
+  MoreHorizontalLineIcon,
+  PublishLineIcon,
+  QuestionCircleLineIcon,
+  TrashLineIcon,
+} from '../editorIcons';
 import { formatDraftFullDate, formatDraftRelativeTime } from '../../utils/formatDraftDate';
 import type { DraftCardProps } from './DraftCard.types';
 import styles from './DraftCard.module.css';
 
 export function DraftCard({
   draft,
-  index = 0,
   isDeleting = false,
   isPublishing = false,
   sortBy = 'updatedAt',
@@ -29,7 +28,7 @@ export function DraftCard({
 
   const questionsCount = draft._count?.questions ?? draft.questions?.length ?? 0;
   const hasQuestions = questionsCount > 0;
-  const displayName = draft.name?.trim() || 'Новий квіз';
+  const displayName = draft.name?.trim() || 'Нова вікторина';
   const keywords = draft.keywords || [];
   const visibleKeywords = keywords.slice(0, 3);
   const remainingKeywordsCount = keywords.length - visibleKeywords.length;
@@ -80,7 +79,6 @@ export function DraftCard({
     <article
       className={`${styles.card} ${isMenuOpen ? styles.menuOpen : ''} ${isDeleting ? styles.isDeleting : ''}`}
       onClick={() => onOpen(draft.uuid)}
-      style={{ animationDelay: `${index * 45}ms` }}
       role="button"
       tabIndex={0}
       onKeyDown={handleCardKeyDown}
@@ -98,7 +96,7 @@ export function DraftCard({
               <div className={styles.coverScrim} />
             </>
           ) : (
-            <LogoIcon size={32} className={styles.coverFallbackMark} />
+            <LogoIcon size={32} className={styles.coverFallbackMark} aria-hidden="true" />
           )}
         </div>
 
@@ -127,17 +125,7 @@ export function DraftCard({
               aria-haspopup="menu"
               onClick={() => setIsMenuOpen((prev) => !prev)}
             >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <circle cx="5" cy="12" r="1.75" />
-                <circle cx="12" cy="12" r="1.75" />
-                <circle cx="19" cy="12" r="1.75" />
-              </svg>
+              <MoreHorizontalLineIcon size={16} />
             </button>
 
             {isMenuOpen && (
@@ -151,7 +139,7 @@ export function DraftCard({
                     onOpen(draft.uuid);
                   }}
                 >
-                  <EditIcon size={14} aria-hidden="true" />
+                  <EditLineIcon size={16} />
                   <span>Редагувати</span>
                 </button>
 
@@ -171,8 +159,8 @@ export function DraftCard({
                       onPublish(draft);
                     }}
                   >
-                    <PublicIcon size={13} />
-                    <span>{isPublishing ? 'Завантаження...' : 'Опублікувати'}</span>
+                    <PublishLineIcon size={16} />
+                    <span>{isPublishing ? 'Завантаження' : 'Опублікувати'}</span>
                   </button>
                 )}
 
@@ -187,7 +175,7 @@ export function DraftCard({
                     onDelete(draft);
                   }}
                 >
-                  <BinIcon size={13} />
+                  <TrashLineIcon size={16} />
                   <span>Видалити</span>
                 </button>
               </div>
@@ -199,8 +187,8 @@ export function DraftCard({
       {/* Body */}
       <div className={styles.body}>
         <div className={styles.titleRow}>
-          <h3 className={styles.title}>{displayName}</h3>
-          <ArrowRightIcon size={15} className={styles.titleArrow} />
+          <h2 className={styles.title}>{displayName}</h2>
+          <ArrowRightLineIcon size={16} className={styles.titleArrow} />
         </div>
 
         {draft.description?.trim() ? (
@@ -226,15 +214,15 @@ export function DraftCard({
           <span
             className={`${styles.metaItem} ${!hasQuestions ? styles.metaZero : styles.metaCount}`}
           >
-            <OneAnswerIcon size={14} />
+            <QuestionCircleLineIcon size={16} />
             <span>{pluralizeQuestions(questionsCount, true)}</span>
           </span>
 
           <span className={`${styles.metaItem} ${styles.metaDate}`} title={fullDateTooltip}>
             {sortBy === 'createdAt' ? (
-              <CalendarIcon size={13} />
+              <CalendarLineIcon size={16} />
             ) : (
-              <ClockIcon size={13} />
+              <ClockLineIcon size={16} />
             )}
             <span>{relativeDateLabel}</span>
           </span>
