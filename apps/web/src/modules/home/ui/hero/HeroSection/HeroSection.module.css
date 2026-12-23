@@ -1,0 +1,180 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 56px 0 80px;
+  background-color: var(--vq-bg);
+}
+
+.sceneWrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 540px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sceneImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 72%;
+  opacity: 0.9;
+  display: block;
+}
+
+/* Blend scene seamlessly into ink-slate page background on left, top, and bottom edges. */
+.sceneScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(11, 13, 20, 0.96) 0%,
+      rgba(11, 13, 20, 0.82) 34%,
+      rgba(11, 13, 20, 0.24) 62%,
+      rgba(11, 13, 20, 0.14) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 13, 20, 0.56) 0%,
+      rgba(11, 13, 20, 0.08) 28%,
+      rgba(11, 13, 20, 0.48) 70%,
+      #0b0d14 96%
+    );
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.content {
+  max-width: 720px;
+  text-align: left;
+  animation: fadeRise 420ms var(--vq-ease) both;
+}
+
+.title {
+  font-size: clamp(2.125rem, 4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--vq-text-primary);
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin-top: 20px;
+  max-width: 560px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--vq-text-secondary);
+}
+
+.actions {
+  margin-top: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.primaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background-color: var(--vq-text-primary);
+  color: var(--vq-bg);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms var(--vq-ease),
+    transform 120ms var(--vq-ease);
+}
+
+.primaryAction:hover {
+  background-color: #ffffff;
+}
+
+.primaryAction:active {
+  transform: scale(0.98);
+}
+
+.primaryAction:focus-visible {
+  outline: 2px solid var(--vq-accent);
+  outline-offset: 2px;
+}
+
+.previewWrap {
+  margin-top: 48px;
+  animation: fadeRise 480ms var(--vq-ease) 80ms both;
+}
+
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 40px 0 56px;
+  }
+
+  .sceneWrap {
+    height: 400px;
+  }
+
+  .sceneImage {
+    opacity: 0.48;
+    object-position: 78% 68%;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+  }
+
+  .previewWrap {
+    margin-top: 36px;
+  }
+}
+
+@media (max-width: 640px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .primaryAction {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content,
+  .previewWrap {
+    animation: none;
+  }
+}

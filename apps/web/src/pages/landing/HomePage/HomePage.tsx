@@ -6,10 +6,11 @@ import {
   CtaSection,
   Footer,
 } from '../../../modules/home/ui';
+import styles from './HomePage.module.css';
 
 export function HomePage() {
   return (
-    <div className="homepage">
+    <div className={styles.page}>
       <HeroSection />
       <QuizzesSection />
       <FeaturesSection />

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import type { VerificationCodeInputProps } from './VerificationCodeInput.types';
 import styles from './VerificationCodeInput.module.css';
 
@@ -10,70 +10,51 @@ export function VerificationCodeInput({
   error,
   disabled = false,
   autoFocus = false,
+  ariaLabelPrefix = 'Code digit',
+  groupAriaLabel = '6-digit verification code',
   className = '',
   id,
 }: VerificationCodeInputProps) {
-  // Maintain internal digits state to ensure immediate UI updates and reactivity
-  const [digits, setDigits] = useState<string[]>(() =>
-    Array.from({ length }, (_, i) => value[i] || '')
-  );
-
-  const [shouldShake, setShouldShake] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const hasAutoFocusedRef = useRef(false);
   const prevDisabledRef = useRef(disabled);
 
-  // Trigger brief shake animation whenever an error occurs
-  useEffect(() => {
-    if (error) {
-      setShouldShake(true);
-      const timer = setTimeout(() => setShouldShake(false), 400);
-      return () => clearTimeout(timer);
-    }
-  }, [error]);
+  const cleanValue = value.replace(/\D/g, '').slice(0, length);
+  const digits = Array.from({ length }, (_, i) => cleanValue[i] ?? '');
+  const hasError = Boolean(error);
 
-  // Focus on the last input when an attempt fails
+  // Focus the last cell when an error occurs while enabled
   useEffect(() => {
-    if (error && !disabled) {
+    if (hasError && !disabled) {
       inputRefs.current[length - 1]?.focus();
       inputRefs.current[length - 1]?.select();
     }
-  }, [error, disabled, length]);
+  }, [hasError, disabled, length]);
 
-  // Synchronize internal state when external value changes
-  useEffect(() => {
-    const currentJoined = digits.join('');
-    if (value !== currentJoined) {
-      setDigits(Array.from({ length }, (_, i) => value[i] || ''));
-    }
-  }, [value, length]);
-
-  // Automatically focus on the first empty input only on initial activation
+  // Automatically focus the first empty input once on initial activation
   useEffect(() => {
     if (autoFocus && !disabled && !hasAutoFocusedRef.current) {
       hasAutoFocusedRef.current = true;
-      const firstEmptyIndex = digits.findIndex((d) => !d);
-      const targetIndex = firstEmptyIndex !== -1 ? firstEmptyIndex : 0;
+      const targetIndex = Math.min(cleanValue.length, length - 1);
       inputRefs.current[targetIndex]?.focus();
       inputRefs.current[targetIndex]?.select();
     } else if (!autoFocus) {
       hasAutoFocusedRef.current = false;
     }
-  }, [autoFocus, disabled]);
+  }, [autoFocus, disabled, cleanValue.length, length]);
 
-  // Maintain focus on the last input when re-enabling after failed submission
+  // Restore focus to the last input when re-enabling after a failed submit
   useEffect(() => {
     const wasDisabled = prevDisabledRef.current;
     prevDisabledRef.current = disabled;
 
-    if (wasDisabled && !disabled && error) {
+    if (wasDisabled && !disabled && hasError) {
       inputRefs.current[length - 1]?.focus();
       inputRefs.current[length - 1]?.select();
     }
-  }, [disabled, error, length]);
+  }, [disabled, hasError, length]);
 
-  const updateDigits = (nextDigits: string[]) => {
-    setDigits(nextDigits);
+  const emitDigits = (nextDigits: string[]) => {
     const joined = nextDigits.join('');
     onChange(joined);
     if (nextDigits.length === length && nextDigits.every((d) => d !== '')) {
@@ -81,79 +62,60 @@ export function VerificationCodeInput({
     }
   };
 
+  const focusSlot = (index: number) => {
+    const clamped = Math.max(0, Math.min(index, length - 1));
+    inputRefs.current[clamped]?.focus();
+    inputRefs.current[clamped]?.select();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
     if (disabled) return;
 
-    // Arrow left: move focus to previous input
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      if (index > 0) {
-        inputRefs.current[index - 1]?.focus();
-        inputRefs.current[index - 1]?.select();
-      }
+      if (index > 0) focusSlot(index - 1);
       return;
     }
 
-    // Arrow right: move focus to next input
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      if (index < length - 1) {
-        inputRefs.current[index + 1]?.focus();
-        inputRefs.current[index + 1]?.select();
-      }
+      if (index < length - 1) focusSlot(index + 1);
       return;
     }
 
-    // Backspace handling
     if (e.key === 'Backspace') {
       e.preventDefault();
-      const currentDigit = digits[index];
-
-      if (currentDigit) {
-        // Erase current input, keep focus on it
-        const nextDigits = [...digits];
+      const nextDigits = [...digits];
+      if (digits[index]) {
         nextDigits[index] = '';
-        updateDigits(nextDigits);
-      } else {
-        // Current input is already empty: erase previous input and move focus to it
-        if (index > 0) {
-          const nextDigits = [...digits];
-          nextDigits[index - 1] = '';
-          updateDigits(nextDigits);
-          inputRefs.current[index - 1]?.focus();
-          inputRefs.current[index - 1]?.select();
-        }
+        emitDigits(nextDigits);
+      } else if (index > 0) {
+        nextDigits[index - 1] = '';
+        emitDigits(nextDigits);
+        focusSlot(index - 1);
       }
       return;
     }
 
-    // Delete key handling
     if (e.key === 'Delete') {
       e.preventDefault();
       if (digits[index]) {
         const nextDigits = [...digits];
         nextDigits[index] = '';
-        updateDigits(nextDigits);
+        emitDigits(nextDigits);
       }
       return;
     }
 
-    // Digit entry (0-9)
     if (/^[0-9]$/.test(e.key)) {
       e.preventDefault();
       const nextDigits = [...digits];
       nextDigits[index] = e.key;
-      updateDigits(nextDigits);
-
-      // Move focus to next input if available
-      if (index < length - 1) {
-        inputRefs.current[index + 1]?.focus();
-        inputRefs.current[index + 1]?.select();
-      }
+      emitDigits(nextDigits);
+      if (index < length - 1) focusSlot(index + 1);
       return;
     }
 
-    // Block non-numeric characters (single character keys without modifier combinations)
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
     }
@@ -162,83 +124,63 @@ export function VerificationCodeInput({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     if (disabled) return;
 
-    const rawVal = e.target.value;
-    const sanitized = rawVal.replace(/\D/g, '');
+    const sanitized = e.target.value.replace(/\D/g, '');
+    const nextDigits = [...digits];
 
     if (!sanitized) {
-      const nextDigits = [...digits];
       nextDigits[index] = '';
-      updateDigits(nextDigits);
+      emitDigits(nextDigits);
       return;
     }
 
-    // Handle multiple digits (e.g., from mobile virtual keyboards or autofill)
     if (sanitized.length > 1) {
-      const nextDigits = [...digits];
       for (let i = 0; i < sanitized.length && index + i < length; i++) {
         nextDigits[index + i] = sanitized[i];
       }
-      updateDigits(nextDigits);
-      const target = Math.min(length - 1, index + sanitized.length);
-      inputRefs.current[target]?.focus();
-      inputRefs.current[target]?.select();
+      emitDigits(nextDigits);
+      focusSlot(Math.min(length - 1, index + sanitized.length));
       return;
     }
 
-    // Single digit fallback
-    const nextDigits = [...digits];
     nextDigits[index] = sanitized;
-    updateDigits(nextDigits);
-
-    if (index < length - 1) {
-      inputRefs.current[index + 1]?.focus();
-      inputRefs.current[index + 1]?.select();
-    }
+    emitDigits(nextDigits);
+    if (index < length - 1) focusSlot(index + 1);
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>, index: number) => {
     e.preventDefault();
     if (disabled) return;
 
-    const pastedText = e.clipboardData.getData('text');
-    const sanitized = pastedText.replace(/\D/g, '');
+    const sanitized = e.clipboardData.getData('text').replace(/\D/g, '');
     if (!sanitized) return;
 
     const nextDigits = [...digits];
 
-    // If pasted code has at least the full length, fill all slots starting from index 0
     if (sanitized.length >= length) {
-      const fullCode = sanitized.slice(0, length);
       for (let i = 0; i < length; i++) {
-        nextDigits[i] = fullCode[i];
+        nextDigits[i] = sanitized[i];
       }
-      updateDigits(nextDigits);
-      inputRefs.current[length - 1]?.focus();
-      inputRefs.current[length - 1]?.select();
-    } else {
-      // Otherwise fill slots starting from currently active index
-      let lastIndex = index;
-      for (let i = 0; i < sanitized.length && index + i < length; i++) {
-        nextDigits[index + i] = sanitized[i];
-        lastIndex = index + i;
-      }
-      updateDigits(nextDigits);
-      const target = Math.min(length - 1, lastIndex + 1);
-      inputRefs.current[target]?.focus();
-      inputRefs.current[target]?.select();
+      emitDigits(nextDigits);
+      focusSlot(length - 1);
+      return;
     }
-  };
 
-  const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.target.select();
-  };
-
-  const handleClick = (e: React.MouseEvent<HTMLInputElement>) => {
-    (e.target as HTMLInputElement).select();
+    let lastIndex = index;
+    for (let i = 0; i < sanitized.length && index + i < length; i++) {
+      nextDigits[index + i] = sanitized[i];
+      lastIndex = index + i;
+    }
+    emitDigits(nextDigits);
+    focusSlot(Math.min(length - 1, lastIndex + 1));
   };
 
   return (
-    <div className={`${styles.container} ${shouldShake ? styles['container--shake'] : ''} ${className}`} id={id}>
+    <div
+      className={`${styles.container} ${className}`.trim()}
+      id={id}
+      role="group"
+      aria-label={groupAriaLabel}
+    >
       {digits.map((digit, i) => (
         <input
           key={i}
@@ -251,13 +193,21 @@ export function VerificationCodeInput({
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           value={digit}
           disabled={disabled}
-          className={`${styles['digit-input']} ${digit ? styles['digit-input--filled'] : ''} ${error ? styles['digit-input--error'] : ''}`}
-          aria-label={`Verification code digit ${i + 1} of ${length}`}
+          placeholder="·"
+          className={[
+            styles.digitInput,
+            digit ? styles.digitInputFilled : '',
+            hasError ? styles.digitInputError : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          aria-label={`${ariaLabelPrefix} ${i + 1} / ${length}`}
+          aria-invalid={hasError || undefined}
           onKeyDown={(e) => handleKeyDown(e, i)}
           onChange={(e) => handleChange(e, i)}
           onPaste={(e) => handlePaste(e, i)}
-          onFocus={handleFocus}
-          onClick={handleClick}
+          onFocus={(e) => e.target.select()}
+          onClick={(e) => (e.target as HTMLInputElement).select()}
         />
       ))}
     </div>

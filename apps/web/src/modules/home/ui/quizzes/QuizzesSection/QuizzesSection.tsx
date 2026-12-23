@@ -5,7 +5,7 @@ import type { PublicQuizSummary } from '../../../models';
 import type { QuizzesSectionProps } from './QuizzesSection.types';
 import { QuizCard } from '../QuizCard';
 import { QuizSkeletonCard } from '../QuizSkeletonCard';
-import styles from '../../Home.module.css';
+import styles from './QuizzesSection.module.css';
 
 const SAMPLE_QUIZ_KEYS = ['math', 'history', 'science', 'it', 'geo', 'english'] as const;
 
@@ -43,25 +43,23 @@ export function QuizzesSection({ onSelectQuiz }: QuizzesSectionProps) {
   const hasRealQuizzes = realQuizzes.length > 0;
 
   return (
-    <section className={styles['quizzes-section']}>
-      <div className="container">
-        <div className={styles['section-header']}>
-          <h2 className={styles['section-title']}>{t('quizzes.title')}</h2>
-          <p className={styles['section-subtitle']}>{t('quizzes.subtitle')}</p>
+    <section id="quizzes" className={styles.section}>
+      <div className={styles.container}>
+        <div className={styles.header}>
+          <h2 className={styles.title}>{t('quizzes.title')}</h2>
+          <p className={styles.subtitle}>{t('quizzes.subtitle')}</p>
         </div>
 
         {isLoading && !hasRealQuizzes && (
-          <div className={styles['quizzes-loading']}>
-            <div className={styles['quizzes-grid']}>
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <QuizSkeletonCard key={i} />
-              ))}
-            </div>
+          <div className={styles.grid}>
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <QuizSkeletonCard key={i} />
+            ))}
           </div>
         )}
 
         {hasRealQuizzes ? (
-          <div className={styles['quizzes-grid']}>
+          <div className={styles.grid}>
             {realQuizzes.map((quiz, index) => (
               <QuizCard
                 key={quiz.id}
@@ -73,7 +71,7 @@ export function QuizzesSection({ onSelectQuiz }: QuizzesSectionProps) {
           </div>
         ) : (
           !isLoading && (
-            <div className={styles['quizzes-grid']}>
+            <div className={styles.grid}>
               {SAMPLE_QUIZ_KEYS.map((key, index) => {
                 const count = SAMPLE_COUNTS[index];
                 const sampleQuiz: PublicQuizSummary = {
@@ -92,7 +90,11 @@ export function QuizzesSection({ onSelectQuiz }: QuizzesSectionProps) {
                     lastName: null,
                   },
                   keywords: [
-                    { id: index + 1, quizId: index + 1, name: t(`quizzes.samples.${key}.category`) },
+                    {
+                      id: index + 1,
+                      quizId: index + 1,
+                      name: t(`quizzes.samples.${key}.category`),
+                    },
                   ],
                   _count: { questions: count },
                   createdAt: new Date().toISOString(),

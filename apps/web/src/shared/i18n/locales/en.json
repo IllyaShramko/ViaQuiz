@@ -1,27 +1,50 @@
 {
   "nav": {
     "home": "Home",
-    "login": "Sign In",
-    "register": "Sign Up",
+    "quizzes": "Quizzes",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "login": "Log in",
+    "register": "Get started",
     "logout": "Log Out",
-    "enterCode": "Enter Code",
+    "enterCode": "Join by code",
     "language": "Language",
     "user": "User",
     "toggleMenu": "Toggle menu"
   },
   "hero": {
-    "title": "Educational Platform",
-    "titleAccent": "ViaQuiz",
-    "subtitle": "ViaQuiz — your smart companion for learning and work. A platform for creating, taking, and analyzing quizzes",
-    "cta": "Get Started Free",
+    "title": "Live classroom quizzes graded in real time",
+    "subtitle": "Run timed sessions with a 6-digit PIN, organize classes and courses, and review per-question scores on a 12-point scale",
+    "cta": "Create a quiz",
     "ctaSecondary": "Learn More",
-    "enterCode": "Enter Code",
-    "codePlaceholder": "Quiz code (e.g. 123456)",
-    "submitCode": "Go"
+    "enterCode": "Join by code",
+    "codePlaceholder": "Enter code",
+    "submitCode": "Join with code",
+    "preview": {
+      "status": "Question review",
+      "quizTitle": "World History · Grade 9-A",
+      "modeLabel": "Single choice · 25 / 26 answered",
+      "question": "Which treaty established the modern system of sovereign states in 1648?",
+      "option1": "Treaty of Utrecht",
+      "option2": "Peace of Westphalia",
+      "option3": "Congress of Vienna",
+      "option4": "Treaty of Tordesillas",
+      "studentsTitle": "Student responses",
+      "answeredCount": "25 / 26",
+      "timeHeader": "Time",
+      "gradeHeader": "Grade",
+      "student1": "Sofiia Melnyk",
+      "student2": "Artem Koval",
+      "student3": "Daryna Tkach",
+      "student4": "Maksym Bondar",
+      "timeUnit": "s",
+      "accuracyLabel": "Class accuracy",
+      "gradeLabel": "Average grade"
+    }
   },
   "quizzes": {
-    "title": "Popular Quizzes",
-    "subtitle": "Join and solve open quizzes from our active community",
+    "title": "Open quizzes",
+    "subtitle": "Ready-made sets from teachers you can preview or host in class",
     "questions": "questions",
     "views": "views",
     "author": "Author",
@@ -29,137 +52,153 @@
     "loading": "Loading quizzes...",
     "error": "Failed to load quizzes",
     "empty": "No published quizzes yet",
-    "noDescription": "No description for this quiz.",
+    "noDescription": "No description added",
     "samples": {
       "math": {
         "title": "Math & Logic",
         "description": "Engaging puzzles, basic algebra, and logical reasoning challenges",
         "category": "Exact Sciences",
-        "author": "ViaQuiz Team"
+        "author": "Iryna Savchenko"
       },
       "history": {
         "title": "World History",
         "description": "Test your knowledge of key milestones, historical figures, and civilisations",
         "category": "History",
-        "author": "Alexander M."
+        "author": "Oleksandr Melnyk"
       },
       "science": {
         "title": "Natural Sciences & Universe",
         "description": "Physics, chemistry, astronomy — fascinating insights into how the cosmos works",
         "category": "Science",
-        "author": "Elena K."
+        "author": "Olena Kovalchuk"
       },
       "it": {
         "title": "Web Development Basics",
         "description": "HTML, CSS, JavaScript, and fundamentals of modern web architecture",
         "category": "IT & Code",
-        "author": "DevCommunity"
+        "author": "Dmytro Bondar"
       },
       "geo": {
         "title": "World Geography & Capitals",
         "description": "Countries, flags, capitals, and geographical landmarks across continents",
         "category": "Geography",
-        "author": "GeoMaster"
+        "author": "Nataliia Tkachenko"
       },
       "english": {
         "title": "English Grammar (B1-B2)",
         "description": "Test your mastery of verb tenses, idioms, and colloquial expressions",
         "category": "Languages",
-        "author": "EnglishClub"
+        "author": "Mariia Hrytsenko"
       }
     }
   },
   "features": {
-    "title": "Features",
-    "subtitle": "Everything you need for effective learning and interactive sessions",
+    "title": "Built for daily classroom work",
+    "subtitle": "Everything from authoring questions to reviewing final grades",
     "create": {
-      "title": "Create",
-      "description": "Build quizzes with various question types: multiple choice, open-ended, and matching"
+      "title": "Four question formats",
+      "description": "Single or multiple choice, free-text answers, and letter-by-letter word guesses with media and timers"
     },
     "share": {
-      "title": "Share",
-      "description": "Distribute quizzes via 6-digit game PIN or direct link to students and colleagues"
+      "title": "Join by PIN or QR code",
+      "description": "Students join from a phone or laptop using a 6-digit code without creating an account"
     },
     "analyze": {
-      "title": "Analyze",
-      "description": "Get in-depth analytics, response breakdowns, and participant progress in real time"
+      "title": "12-point grades and breakdowns",
+      "description": "Automatic scoring, accuracy percentage, response times, and class rankings after every round"
     },
-    "ai": {
-      "title": "AI Generation",
-      "description": "Use artificial intelligence to automatically generate questions on any topic in seconds"
+    "classes": {
+      "title": "Classes, courses, and rosters",
+      "description": "Group students into classes, assign courses, and track each student's progress over time"
     }
   },
   "howItWorks": {
-    "title": "How It Works",
+    "title": "Three steps to a live session",
+    "subtitle": "From a draft to a graded class report in a single lesson",
     "step1": {
-      "title": "Create a Quiz",
-      "description": "Add questions manually or generate an entire quiz instantly using AI"
+      "title": "Build your quiz",
+      "description": "Add questions in the editor with autosaved drafts, timers, and point values"
     },
     "step2": {
-      "title": "Share the Code",
-      "description": "Get a unique 6-digit PIN code and share it with your audience"
+      "title": "Open the room",
+      "description": "Show the 6-digit PIN or QR code on screen so students join the lobby in seconds"
     },
     "step3": {
-      "title": "Analyze Results",
-      "description": "Track answers, leaderboard positions, and comprehensive metrics live"
+      "title": "Review the report",
+      "description": "Watch live responses and open the final breakdown for the whole class and each student"
     }
   },
   "cta": {
-    "title": "Ready to Start?",
-    "subtitle": "Join ViaQuiz today and create your first interactive quizzes for free",
-    "button": "Create Account"
+    "title": "Host your first quiz in your next class",
+    "subtitle": "Free teacher accounts — build a draft and run a live session with your students",
+    "button": "Create account",
+    "secondary": "Join with PIN"
   },
   "footer": {
-    "description": "Modern educational platform for creating, hosting, and analyzing quizzes",
-    "product": "Product",
+    "description": "Live classroom quizzes, class rosters, and grade analytics for teachers and students",
+    "sections": "Sections",
+    "quizzes": "Quizzes",
     "features": "Features",
-    "pricing": "Pricing",
-    "company": "Company",
-    "about": "About",
-    "blog": "Blog",
-    "legal": "Legal",
-    "privacy": "Privacy",
-    "terms": "Terms of Service",
-    "rights": "© 2026 ViaQuiz. All rights reserved."
+    "howItWorks": "How it works",
+    "access": "Quick access",
+    "join": "Join by code",
+    "login": "Log in",
+    "register": "Create account",
+    "rights": "© 2026 ViaQuiz"
   },
   "login": {
-    "title": "Sign In",
-    "subtitle": "Welcome back",
+    "title": "Log in to ViaQuiz",
+    "subtitle": "Log in to host quizzes, manage classes, or review grades",
+    "role_switcher_label": "Account role",
+    "role_teacher": "Teacher",
+    "role_student": "Student",
     "email_label": "Email",
-    "email_placeholder": "your@email.com",
+    "email_placeholder": "name@school.edu",
+    "student_login_label": "Student login",
+    "student_login_placeholder": "sofia_melnyk",
     "password_label": "Password",
-    "password_placeholder": "Enter password",
-    "submit": "Sign In",
-    "submitting": "Signing in...",
+    "password_placeholder": "Password",
+    "student_password_placeholder": "Password from your teacher",
+    "student_password_hint": "If you forgot your password, ask your teacher to reset it",
+    "submit": "Log in",
+    "submitting": "Logging in...",
+    "student_submit": "Log in as student",
+    "student_submitting": "Logging in...",
     "no_account": "Don't have an account?",
-    "sign_up_link": "Sign Up",
+    "sign_up_link": "Create account",
     "forgot_password": "Forgot password?",
     "show_password": "Show password",
     "hide_password": "Hide password",
     "error_default": "Something went wrong",
     "error_email_required": "Email is required",
     "error_email_invalid": "Invalid email format",
-    "error_password_required": "Password is required"
+    "error_login_required": "Enter your login",
+    "error_password_required": "Password is required",
+    "error_invalid_credentials": "Invalid email or password",
+    "error_user_not_found": "No account found with these details",
+    "error_student_invalid": "Invalid login or password"
   },
   "register": {
-    "title": "Sign Up",
-    "subtitle": "Create your account",
-    "step_credentials": "Account Details",
+    "title": "Create a teacher account",
+    "subtitle": "Build quizzes, run live PIN sessions, and manage your classes",
+    "invite_notice": "Registering via a course invite. Once complete, you will be added as its instructor",
+    "step_credentials": "Account details",
     "step_profile": "Profile",
     "step_verification": "Verification",
     "login_label": "Username",
-    "login_placeholder": "your_login",
+    "login_placeholder": "olena_koval",
     "email_label": "Email",
-    "email_placeholder": "your@email.com",
+    "email_placeholder": "name@school.edu",
     "password_label": "Password",
-    "password_placeholder": "Minimum 6 characters",
-    "confirm_password_label": "Confirm Password",
+    "password_placeholder": "Password",
+    "password_hint": "At least 6 characters",
+    "confirm_password_label": "Confirm password",
     "confirm_password_placeholder": "Repeat password",
-    "first_name_label": "First Name",
-    "first_name_placeholder": "Your first name",
-    "last_name_label": "Last Name",
-    "last_name_placeholder": "Your last name",
-    "optional": "(optional)",
+    "first_name_label": "First name",
+    "first_name_placeholder": "Olena",
+    "last_name_label": "Last name",
+    "last_name_placeholder": "Kovalchuk",
+    "optional": "optional",
     "skip": "Skip",
     "next": "Next",
     "back": "Back",
@@ -169,15 +208,17 @@
     "show_password": "Show password",
     "hide_password": "Hide password",
     "code_sent_to": "Code sent to",
-    "verification_code_label": "Verification Code",
+    "code_digit_label": "Code digit",
+    "code_group_label": "6-digit verification code",
+    "verification_code_label": "Verification code",
     "verification_code_placeholder": "000000",
-    "resend_code": "Resend Code",
+    "resend_code": "Resend code",
     "resend_in": "Resend in",
     "resend_cooldown": "s",
-    "submit": "Create Account",
+    "submit": "Create account",
     "have_account": "Already have an account?",
-    "login_link": "Sign In",
-    "log_in_link": "Sign In",
+    "login_link": "Log in",
+    "log_in_link": "Log in",
     "error_default": "Something went wrong",
     "error_login_required": "Username is required",
     "error_login_min": "Username must be at least 3 characters",
@@ -199,5 +240,29 @@
     "error_code_attempts_exceeded": "Maximum verification attempts exceeded. Please request a new code",
     "error_code_expired": "Verification code has expired. Please request a new code",
     "error_code_not_found": "Verification code not found. Please request a new code"
+  },
+  "join": {
+    "title": "Join a live quiz",
+    "subtitle": "Enter the 6-digit PIN code from your teacher",
+    "continue": "Continue",
+    "checking": "Checking...",
+    "login_to_join": "Log in to join",
+    "change_code": "Change code",
+    "name_title": "What is your name?",
+    "name_subtitle": "Your teacher and classmates will see this name in the room",
+    "name_label": "Name or nickname",
+    "name_placeholder": "Your name",
+    "join_action": "Join room",
+    "joining": "Joining...",
+    "to_dashboard": "Open dashboard",
+    "to_home": "Home",
+    "sign_in": "Log in",
+    "pin_group_label": "6-digit quiz PIN code",
+    "pin_digit_label": "PIN digit",
+    "error_pin_length": "Enter all 6 digits of the PIN code",
+    "error_pin_invalid": "Invalid PIN code or the session has already ended",
+    "error_auth_required": "This quiz is restricted to enrolled class students. Log in to your account to join",
+    "error_name_required": "Enter your name",
+    "error_join_failed": "Could not join the session. Check the code or try again later"
   }
 }

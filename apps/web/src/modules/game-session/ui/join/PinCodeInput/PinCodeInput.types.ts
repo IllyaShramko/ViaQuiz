@@ -15,6 +15,8 @@ export interface PinCodeInputProps {
 	autoFocus?: boolean;
 	/** Accessible label prefix for each digit input */
 	ariaLabelPrefix?: string;
+	/** Accessible label for the digit input group */
+	groupAriaLabel?: string;
 	/** Optional HTML id for the container */
 	id?: string;
 	/** Optional extra class name for the container */

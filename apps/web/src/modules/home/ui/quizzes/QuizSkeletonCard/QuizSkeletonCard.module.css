@@ -1,0 +1,40 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--vq-surface);
+  border: 1px solid var(--vq-hairline);
+}
+
+.cover {
+  height: 156px;
+  background-color: var(--vq-surface-raised);
+  border-bottom: 1px solid var(--vq-hairline);
+}
+
+.body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.line {
+  height: 12px;
+  border-radius: 4px;
+  background-color: var(--vq-surface-raised);
+}
+
+.title {
+  width: 68%;
+  height: 16px;
+}
+
+.author {
+  width: 44%;
+}
+
+.short {
+  width: 56%;
+}

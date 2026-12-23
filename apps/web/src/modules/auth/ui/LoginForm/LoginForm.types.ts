@@ -1,6 +1,8 @@
 export type AuthRole = 'teacher' | 'student';
 
 export {
+  createTeacherLoginSchema,
+  createStudentLoginSchema,
   teacherLoginSchema,
   studentLoginSchema,
   type TeacherLoginFormData,

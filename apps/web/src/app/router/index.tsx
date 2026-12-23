@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout, TeacherLayout, StudentLayout, ProtectedRoute, PublicRoute } from '../../shared';
+import { AuthLayout } from '../../modules/auth';
 import {
   HomePage,
   LoginPage,
@@ -42,8 +43,13 @@ export const router = createBrowserRouter([
           { path: '/', element: <HomePage /> },
         ],
       },
-      { path: '/login', element: <LoginPage /> },
-      { path: '/register', element: <RegisterPage /> },
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: '/login', element: <LoginPage /> },
+          { path: '/register', element: <RegisterPage /> },
+        ],
+      },
     ],
   },
   // Game session routes (Player & Guest join)

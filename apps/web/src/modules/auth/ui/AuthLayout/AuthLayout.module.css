@@ -1,0 +1,349 @@
+/* Scoped ink-slate entry tokens so authenticated workspace themes stay untouched. */
+.authShell {
+  --vq-bg-deep: #07080d;
+  --vq-bg: #0b0d14;
+  --vq-surface: #11141c;
+  --vq-surface-raised: #1a1e28;
+  --vq-surface-hover: #222736;
+  --vq-hairline: rgba(238, 240, 245, 0.08);
+  --vq-hairline-strong: rgba(238, 240, 245, 0.14);
+  --vq-text-primary: #eef0f5;
+  --vq-text-secondary: #a3a9b8;
+  --vq-text-muted: #7a8296;
+  --vq-accent: #863bff;
+  --vq-accent-ink: #b388ff;
+  --vq-positive: #4cc38a;
+  --vq-negative: #e5484d;
+  --vq-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --vq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Weighted ease-in-out curve so the full-height scene panel accelerates gently and settles smoothly. */
+  --vq-ease-glide: cubic-bezier(0.62, 0, 0.18, 1);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--vq-bg);
+  color: var(--vq-text-primary);
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+.formColumn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 32px;
+  background-color: var(--vq-bg);
+  transform: translateX(0);
+}
+
+.isLogin .formColumn {
+  transform: translateX(100%);
+}
+
+.phaseExiting .formColumn,
+.phaseSliding .formColumn {
+  pointer-events: none;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+  opacity: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 280ms var(--vq-ease);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--vq-text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+
+.logoMark {
+  color: var(--vq-accent);
+  flex-shrink: 0;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topLink {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--vq-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 8px 0;
+  border-radius: 6px;
+  transition: color 150ms var(--vq-ease);
+}
+
+.topLink:hover {
+  color: var(--vq-text-primary);
+}
+
+.langSwitcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--vq-surface);
+  border: 1px solid var(--vq-hairline);
+  border-radius: 8px;
+}
+
+.langBtn {
+  height: 28px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vq-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--vq-ease),
+    border-color 150ms var(--vq-ease),
+    color 150ms var(--vq-ease);
+}
+
+.langBtn:hover {
+  color: var(--vq-text-primary);
+}
+
+.langBtnActive {
+  color: var(--vq-text-primary);
+  background-color: var(--vq-surface-raised);
+  border-color: var(--vq-hairline-strong);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.outletWrap {
+  width: 100%;
+  opacity: 1;
+  transform: translateY(0);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 320ms var(--vq-ease),
+      transform 320ms var(--vq-ease);
+    will-change: opacity, transform;
+  }
+}
+
+.phaseExiting .outletWrap {
+  opacity: 0;
+  transform: translateY(14px);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-duration: 200ms;
+  }
+}
+
+.phaseSliding .outletWrap {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: none;
+}
+
+.bottomBar {
+  font-size: 12px;
+  color: var(--vq-text-muted);
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 280ms var(--vq-ease);
+  }
+}
+
+.phaseExiting .topBar,
+.phaseExiting .bottomBar {
+  opacity: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-duration: 180ms;
+  }
+}
+
+.phaseSliding .topBar,
+.phaseSliding .bottomBar {
+  opacity: 0;
+  transition: none;
+}
+
+.scenePanel {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background-color: var(--vq-bg-deep);
+  transform: translateX(0);
+  user-select: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 860ms var(--vq-ease-glide);
+    will-change: transform;
+  }
+}
+
+/* Keep the subtle seam hairlines traveling with the scene panel during the glide. */
+.scenePanel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow:
+    inset 1px 0 0 var(--vq-hairline),
+    inset -1px 0 0 var(--vq-hairline);
+}
+
+.isLogin .scenePanel {
+  transform: translateX(-100%);
+}
+
+.sceneImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 74% 64%;
+  display: block;
+}
+
+.sceneScrimBase {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 8, 13, 0.42) 0%,
+    rgba(7, 8, 13, 0.06) 36%,
+    rgba(7, 8, 13, 0.16) 76%,
+    rgba(7, 8, 13, 0.56) 100%
+  );
+  pointer-events: none;
+}
+
+.sceneScrimLeft,
+.sceneScrimRight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 860ms var(--vq-ease-glide);
+  }
+}
+
+/* Blend the seam on the left side when the scene sits on the right (/register). */
+.sceneScrimLeft {
+  opacity: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(11, 13, 20, 0.72) 0%,
+    rgba(11, 13, 20, 0.14) 36%,
+    rgba(7, 8, 13, 0.08) 100%
+  );
+}
+
+/* Blend the seam on the right side when the scene sits on the left (/login). */
+.sceneScrimRight {
+  opacity: 0;
+  background: linear-gradient(
+    270deg,
+    rgba(11, 13, 20, 0.72) 0%,
+    rgba(11, 13, 20, 0.14) 36%,
+    rgba(7, 8, 13, 0.08) 100%
+  );
+}
+
+.isLogin .sceneScrimLeft {
+  opacity: 0;
+}
+
+.isLogin .sceneScrimRight {
+  opacity: 1;
+}
+
+.brand:focus-visible,
+.topLink:focus-visible,
+.langBtn:focus-visible {
+  outline: 2px solid var(--vq-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .authShell {
+    grid-template-columns: 1fr;
+  }
+
+  .scenePanel {
+    display: none;
+  }
+
+  /* Reset swap transform so /login stays centered inside the single-column layout. */
+  .formColumn,
+  .isLogin .formColumn {
+    transform: none;
+    padding: 20px 24px 24px;
+  }
+
+  .phaseExiting .topBar,
+  .phaseSliding .topBar,
+  .phaseExiting .bottomBar,
+  .phaseSliding .bottomBar {
+    opacity: 1;
+  }
+
+  .main {
+    align-items: flex-start;
+    padding: 24px 0 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .formColumn,
+  .isLogin .formColumn {
+    padding: 16px 16px 24px;
+  }
+
+  .topActions {
+    gap: 12px;
+  }
+
+  .topLink {
+    display: none;
+  }
+}

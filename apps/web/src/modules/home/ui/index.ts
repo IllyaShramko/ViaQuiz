@@ -1,6 +1,7 @@
 export {
   HeroSection,
   HeroCodeForm,
+  HeroPreview,
   type HeroSectionProps,
   type HeroCodeFormProps,
 } from './hero';

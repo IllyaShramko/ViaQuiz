@@ -1,14 +1,14 @@
-import styles from '../../Home.module.css';
+import styles from './QuizSkeletonCard.module.css';
 
 export function QuizSkeletonCard() {
   return (
-    <div className={`${styles['quiz-card']} ${styles['quiz-card--skeleton']}`}>
-      <div className={`${styles['quiz-card__header']} ${styles['quiz-card__header--skeleton']}`} />
-      <div className={styles['quiz-card__body']}>
-        <div className={`${styles['skeleton-line']} ${styles['skeleton-line--title']}`} />
-        <div className={`${styles['skeleton-line']} ${styles['skeleton-line--author']}`} />
-        <div className={`${styles['skeleton-line']} ${styles['skeleton-line--desc']}`} />
-        <div className={`${styles['skeleton-line']} ${styles['skeleton-line--desc-short']}`} />
+    <div className={styles.card} aria-hidden="true">
+      <div className={styles.cover} />
+      <div className={styles.body}>
+        <div className={`${styles.line} ${styles.title}`} />
+        <div className={`${styles.line} ${styles.author}`} />
+        <div className={styles.line} />
+        <div className={`${styles.line} ${styles.short}`} />
       </div>
     </div>
   );

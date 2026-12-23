@@ -4,7 +4,6 @@ import styles from './StepProfile.module.css';
 
 export function StepProfile({
   register,
-  onNext,
   onBack,
   onSkip,
   isLoading,
@@ -13,59 +12,67 @@ export function StepProfile({
   const { t } = useLocale();
 
   return (
-    <div className={styles.step} style={{ display: isVisible ? 'flex' : 'none' }}>
-      <div className="input-group">
-        <label className="input-label" htmlFor="firstName">
-          {t('register.first_name_label')} ({t('register.optional')})
-        </label>
+    <div className={`${styles.step} ${!isVisible ? styles.stepHidden : ''}`}>
+      <div className={styles.field}>
+        <div className={styles.labelRow}>
+          <label className={styles.label} htmlFor="register-first-name">
+            {t('register.first_name_label')}
+          </label>
+          <span className={styles.optionalTag}>{t('register.optional')}</span>
+        </div>
         <input
-          id="firstName"
+          id="register-first-name"
           type="text"
-          className="input-field"
+          autoComplete="given-name"
+          enterKeyHint="next"
+          className={styles.input}
           placeholder={t('register.first_name_placeholder')}
           {...register('firstName')}
         />
       </div>
 
-      <div className="input-group">
-        <label className="input-label" htmlFor="lastName">
-          {t('register.last_name_label')} ({t('register.optional')})
-        </label>
+      <div className={styles.field}>
+        <div className={styles.labelRow}>
+          <label className={styles.label} htmlFor="register-last-name">
+            {t('register.last_name_label')}
+          </label>
+          <span className={styles.optionalTag}>{t('register.optional')}</span>
+        </div>
         <input
-          id="lastName"
+          id="register-last-name"
           type="text"
-          className="input-field"
+          autoComplete="family-name"
+          enterKeyHint="done"
+          className={styles.input}
           placeholder={t('register.last_name_placeholder')}
           {...register('lastName')}
         />
       </div>
 
-      <div className={styles['button-group']}>
+      <div className={styles.buttonGroup}>
         <button
           type="button"
-          className="btn btn--secondary"
+          className={styles.secondaryBtn}
           onClick={onBack}
           disabled={isLoading}
         >
           {t('register.back')}
         </button>
         <button
-          type="button"
-          className="btn btn--primary"
-          onClick={onNext}
+          type="submit"
+          className={styles.primaryBtn}
           disabled={isLoading}
         >
           {isLoading ? t('register.sending_code') : t('register.next')}
         </button>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '8px' }}>
+      <div className={styles.skipRow}>
         <button
           type="button"
-          className="btn btn--ghost"
+          className={styles.skipBtn}
           onClick={onSkip}
           disabled={isLoading}
-          style={{ height: 'auto', padding: '8px 16px' }}
         >
           {t('register.skip')}
         </button>

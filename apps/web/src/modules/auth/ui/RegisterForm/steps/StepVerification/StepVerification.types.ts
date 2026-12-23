@@ -1,15 +1,10 @@
-import type {
-  FieldErrors,
-  UseFormRegister,
-  UseFormSetValue,
-  UseFormWatch,
-} from 'react-hook-form';
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import type { RegisterFormInputs } from '../../../../models';
 
 export interface StepVerificationProps {
   register: UseFormRegister<RegisterFormInputs>;
-  setValue: UseFormSetValue<RegisterFormInputs>;
-  watch: UseFormWatch<RegisterFormInputs>;
+  code: string;
+  onCodeChange: (code: string) => void;
   errors: FieldErrors<RegisterFormInputs>;
   targetEmail: string;
   cooldown: number;

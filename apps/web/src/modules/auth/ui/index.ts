@@ -1,4 +1,5 @@
 export { AuthCard, type AuthCardProps } from './AuthCard';
+export { AuthLayout } from './AuthLayout';
 export { PasswordInput, type PasswordInputProps } from './PasswordInput';
 export { VerificationCodeInput, type VerificationCodeInputProps } from './VerificationCodeInput';
 export { LoginForm, type LoginFormProps, type AuthRole } from './LoginForm';

@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import type { RegisterFormProps } from './RegisterForm.types';
-import { MailIcon } from '../../../../shared';
+import { MailIcon, WarningIcon } from '../../../../shared';
 import { useLocale } from '../../../../shared/i18n/useLocale';
 import {
   useRegisterMutation,
@@ -10,14 +9,20 @@ import {
   useSendCodeMutation,
 } from '../../api/authApi';
 import { useUserContext } from '../../context';
-import { getUserDashboardPath, getSafeRedirectUrl } from '../../utils';
+import {
+  extractApiErrorMessage,
+  getUserDashboardPath,
+  getSafeRedirectUrl,
+} from '../../utils';
 import type { RegisterFormInputs } from '../../models';
+import type { RegisterFormProps } from './RegisterForm.types';
 import {
   RegisterSteps,
   StepCredentials,
   StepProfile,
   StepVerification,
 } from './steps';
+import styles from './RegisterForm.module.css';
 
 export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
   const { t } = useLocale();
@@ -31,6 +36,7 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [targetEmail, setTargetEmail] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
 
   const [registerApi] = useRegisterMutation();
   const [checkUnique] = useCheckUniqueMutation();
@@ -42,7 +48,6 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
     trigger,
     getValues,
     setValue,
-    watch,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormInputs>({
@@ -53,14 +58,14 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
   });
 
   useEffect(() => {
-    let timer: number;
+    let timer: number | undefined;
     if (cooldown > 0) {
       timer = window.setInterval(() => {
         setCooldown((prev) => prev - 1);
       }, 1000);
     }
     return () => {
-      if (timer) clearInterval(timer);
+      if (timer !== undefined) clearInterval(timer);
     };
   }, [cooldown]);
 
@@ -101,12 +106,8 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
       if (!hasError) {
         setCurrentStep(1);
       }
-    } catch (err: any) {
-      const message =
-        err.data?.error?.message ||
-        err.data?.message ||
-        err.message ||
-        t('register.error_default');
+    } catch (err: unknown) {
+      const message = extractApiErrorMessage(err) || t('register.error_default');
       setServerError(message);
       if (onError) onError(message);
     } finally {
@@ -123,12 +124,8 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
       setTargetEmail(email);
       setCooldown(response.cooldownSeconds || 60);
       setCurrentStep(2);
-    } catch (err: any) {
-      const message =
-        err.data?.error?.message ||
-        err.data?.message ||
-        err.message ||
-        t('register.error_default');
+    } catch (err: unknown) {
+      const message = extractApiErrorMessage(err) || t('register.error_default');
       setServerError(message);
       if (onError) onError(message);
     } finally {
@@ -139,12 +136,24 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
   const handleNextStep2 = async () => {
     const isValid = await trigger(['firstName', 'lastName']);
     if (isValid) {
-      moveToStep3();
+      await moveToStep3();
     }
   };
 
   const handleSkipStep2 = () => {
-    moveToStep3();
+    void moveToStep3();
+  };
+
+  const handleCodeChange = (nextCode: string) => {
+    if (serverError && currentStep === 2) {
+      setServerError(null);
+    }
+    setVerificationCode(nextCode);
+    setValue('code', nextCode, {
+      shouldValidate: nextCode.length === 6 || Boolean(errors.code),
+      shouldDirty: true,
+      shouldTouch: true,
+    });
   };
 
   const handleResendCode = async () => {
@@ -154,13 +163,10 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
       setServerError(null);
       const response = await sendCode({ email }).unwrap();
       setCooldown(response.cooldownSeconds || 60);
+      setVerificationCode('');
       setValue('code', '', { shouldValidate: false });
-    } catch (err: any) {
-      const message =
-        err.data?.error?.message ||
-        err.data?.message ||
-        err.message ||
-        t('register.error_default');
+    } catch (err: unknown) {
+      const message = extractApiErrorMessage(err) || t('register.error_default');
       setServerError(message);
       if (onError) onError(message);
     }
@@ -184,49 +190,48 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
         const targetUrl = getSafeRedirectUrl(searchParams, defaultPath);
         navigate(targetUrl, { replace: true });
       }
-    } catch (err: any) {
-      const message =
-        err.data?.error?.message ||
-        err.data?.message ||
-        err.message ||
-        t('register.error_default');
+    } catch (err: unknown) {
+      const message = extractApiErrorMessage(err) || t('register.error_default');
       setServerError(message);
       if (onError) onError(message);
     }
   };
 
+  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    if (currentStep === 0) {
+      e.preventDefault();
+      void handleNextStep1();
+      return;
+    }
+    if (currentStep === 1) {
+      e.preventDefault();
+      void handleNextStep2();
+      return;
+    }
+    void handleSubmit(onSubmit)(e);
+  };
+
   const inviteToken = searchParams.get('inviteToken');
 
   return (
-    <>
+    <div className={styles.wrapper}>
       {inviteToken && (
-        <div
-          style={{
-            background: 'rgba(134, 59, 255, 0.12)',
-            border: '1px solid rgba(134, 59, 255, 0.3)',
-            borderRadius: '10px',
-            padding: '10px 14px',
-            marginBottom: '16px',
-            fontSize: '0.85rem',
-            color: '#c4b5fd',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-          }}
-        >
-          <MailIcon size={16} />
-          <span>Реєстрація за запрошенням на курс. Після завершення ви станете його викладачем.</span>
+        <div className={styles.inviteNotice} role="status">
+          <MailIcon size={16} className={styles.inviteIcon} aria-hidden="true" />
+          <span>{t('register.invite_notice')}</span>
         </div>
       )}
 
       <RegisterSteps currentStep={currentStep} />
 
       {serverError && currentStep !== 2 && (
-        <div className="auth-error">{serverError}</div>
+        <div className={styles.errorBanner} role="alert">
+          <WarningIcon size={16} className={styles.errorIcon} aria-hidden="true" />
+          <span>{serverError}</span>
+        </div>
       )}
 
-      <form className="auth-form" onSubmit={handleSubmit(onSubmit)}>
+      <form className={styles.form} onSubmit={handleFormSubmit} noValidate>
         <StepCredentials
           register={register}
           errors={errors}
@@ -247,20 +252,20 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
 
         <StepVerification
           register={register}
-          setValue={setValue}
-          watch={watch}
+          code={verificationCode}
+          onCodeChange={handleCodeChange}
           errors={errors}
           targetEmail={targetEmail}
           cooldown={cooldown}
           onResend={handleResendCode}
           onBack={() => setCurrentStep(1)}
-          onSubmitForm={() => handleSubmit(onSubmit)()}
+          onSubmitForm={() => void handleSubmit(onSubmit)()}
           verificationError={currentStep === 2 ? serverError : null}
           onClearError={() => setServerError(null)}
           isSubmitting={isSubmitting}
           isVisible={currentStep === 2}
         />
       </form>
-    </>
+    </div>
   );
 }

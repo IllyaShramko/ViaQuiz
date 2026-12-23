@@ -13,6 +13,10 @@ export interface VerificationCodeInputProps {
   disabled?: boolean;
   /** Whether to automatically focus the first empty input on mount/activation */
   autoFocus?: boolean;
+  /** Accessible label prefix for each digit input */
+  ariaLabelPrefix?: string;
+  /** Accessible label for the digit input group */
+  groupAriaLabel?: string;
   /** Optional custom class name for the wrapper element */
   className?: string;
   /** Optional HTML id for the container */

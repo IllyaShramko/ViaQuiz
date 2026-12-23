@@ -14,6 +14,7 @@ export function PinCodeInput({
 	disabled = false,
 	autoFocus = false,
 	ariaLabelPrefix = 'Цифра коду',
+	groupAriaLabel = '6-значний PIN-код тесту',
 	id,
 	className = '',
 }: PinCodeInputProps) {
@@ -235,7 +236,7 @@ export function PinCodeInput({
 			id={id}
 			className={`${styles.grid} ${className}`.trim()}
 			role="group"
-			aria-label="6-значний PIN-код тесту"
+			aria-label={groupAriaLabel}
 		>
 			{digits.map((digit, index) => (
 				<input

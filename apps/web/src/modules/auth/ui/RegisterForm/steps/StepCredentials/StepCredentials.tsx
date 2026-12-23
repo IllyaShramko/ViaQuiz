@@ -7,22 +7,33 @@ export function StepCredentials({
   register,
   errors,
   getValues,
-  onNext,
   isLoading,
   isVisible,
 }: StepCredentialsProps) {
   const { t } = useLocale();
 
+  const passwordDescribedBy = errors.password
+    ? 'register-password-hint register-password-error'
+    : 'register-password-hint';
+
   return (
-    <div className={styles.step} style={{ display: isVisible ? 'flex' : 'none' }}>
-      <div className="input-group">
-        <label className="input-label" htmlFor="login">
+    <div className={`${styles.step} ${!isVisible ? styles.stepHidden : ''}`}>
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="register-login">
           {t('register.login_label')}
         </label>
         <input
-          id="login"
+          id="register-login"
           type="text"
-          className={`input-field ${errors.login ? 'input--error' : ''}`}
+          autoComplete="username"
+          spellCheck={false}
+          autoCapitalize="none"
+          autoCorrect="off"
+          enterKeyHint="next"
+          required={isVisible}
+          aria-invalid={Boolean(errors.login)}
+          aria-describedby={errors.login ? 'register-login-error' : undefined}
+          className={`${styles.input} ${errors.login ? styles.inputError : ''}`}
           placeholder={t('register.login_placeholder')}
           {...register('login', {
             required: t('register.error_login_required'),
@@ -40,17 +51,30 @@ export function StepCredentials({
             },
           })}
         />
-        {errors.login && <span className="input-error">{errors.login.message}</span>}
+        {errors.login && (
+          <span id="register-login-error" className={styles.fieldError}>
+            {errors.login.message}
+          </span>
+        )}
       </div>
 
-      <div className="input-group">
-        <label className="input-label" htmlFor="email">
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="register-email">
           {t('register.email_label')}
         </label>
         <input
-          id="email"
+          id="register-email"
           type="email"
-          className={`input-field ${errors.email ? 'input--error' : ''}`}
+          inputMode="email"
+          autoComplete="email"
+          spellCheck={false}
+          autoCapitalize="none"
+          autoCorrect="off"
+          enterKeyHint="next"
+          required={isVisible}
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? 'register-email-error' : undefined}
+          className={`${styles.input} ${errors.email ? styles.inputError : ''}`}
           placeholder={t('register.email_placeholder')}
           {...register('email', {
             required: t('register.error_email_required'),
@@ -60,15 +84,28 @@ export function StepCredentials({
             },
           })}
         />
-        {errors.email && <span className="input-error">{errors.email.message}</span>}
+        {errors.email && (
+          <span id="register-email-error" className={styles.fieldError}>
+            {errors.email.message}
+          </span>
+        )}
       </div>
 
-      <div className="input-group">
-        <label className="input-label" htmlFor="password">
-          {t('register.password_label')}
-        </label>
+      <div className={styles.field}>
+        <div className={styles.labelRow}>
+          <label className={styles.label} htmlFor="register-password">
+            {t('register.password_label')}
+          </label>
+          <span id="register-password-hint" className={styles.labelHint}>
+            {t('register.password_hint')}
+          </span>
+        </div>
         <PasswordInput
-          id="password"
+          id="register-password"
+          autoComplete="new-password"
+          enterKeyHint="next"
+          required={isVisible}
+          ariaDescribedBy={passwordDescribedBy}
           placeholder={t('register.password_placeholder')}
           registration={register('password', {
             required: t('register.error_password_required'),
@@ -85,15 +122,25 @@ export function StepCredentials({
           showPasswordLabel={t('register.show_password')}
           hidePasswordLabel={t('register.hide_password')}
         />
-        {errors.password && <span className="input-error">{errors.password.message}</span>}
+        {errors.password && (
+          <span id="register-password-error" className={styles.fieldError}>
+            {errors.password.message}
+          </span>
+        )}
       </div>
 
-      <div className="input-group">
-        <label className="input-label" htmlFor="confirmPassword">
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="register-confirm-password">
           {t('register.confirm_password_label')}
         </label>
         <PasswordInput
-          id="confirmPassword"
+          id="register-confirm-password"
+          autoComplete="new-password"
+          enterKeyHint="done"
+          required={isVisible}
+          ariaDescribedBy={
+            errors.confirmPassword ? 'register-confirm-password-error' : undefined
+          }
           placeholder={t('register.confirm_password_placeholder')}
           registration={register('confirmPassword', {
             required: t('register.error_confirm_password_required'),
@@ -105,16 +152,13 @@ export function StepCredentials({
           hidePasswordLabel={t('register.hide_password')}
         />
         {errors.confirmPassword && (
-          <span className="input-error">{errors.confirmPassword.message}</span>
+          <span id="register-confirm-password-error" className={styles.fieldError}>
+            {errors.confirmPassword.message}
+          </span>
         )}
       </div>
 
-      <button
-        type="button"
-        className={styles['auth-submit-btn']}
-        onClick={onNext}
-        disabled={isLoading}
-      >
+      <button type="submit" className={styles.submitBtn} disabled={isLoading}>
         {isLoading ? t('register.checking') : t('register.next')}
       </button>
     </div>

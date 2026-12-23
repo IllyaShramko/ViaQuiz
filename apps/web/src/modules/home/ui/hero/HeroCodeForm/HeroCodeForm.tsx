@@ -6,8 +6,8 @@ import {
   type HeroCodeFormData,
   type HeroCodeFormProps,
 } from './HeroCodeForm.types';
-import { useLocale } from '../../../../shared/i18n/useLocale';
-import styles from '../Home.module.css';
+import { useLocale } from '../../../../../shared/i18n/useLocale';
+import styles from './HeroCodeForm.module.css';
 
 export function HeroCodeForm({ onSubmitCode }: HeroCodeFormProps) {
   const { t } = useLocale();
@@ -35,27 +35,43 @@ export function HeroCodeForm({ onSubmitCode }: HeroCodeFormProps) {
   };
 
   return (
-    <form id="enter-code" className={styles['hero__code-form']} onSubmit={handleSubmit(onSubmit)}>
+    <form
+      id="enter-code"
+      className={styles.form}
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      <span className={styles.prefix} aria-hidden="true">
+        <span className={styles.liveDot} />
+        PIN
+      </span>
       <input
         type="text"
+        inputMode="numeric"
+        autoComplete="off"
         placeholder={t('hero.codePlaceholder')}
-        className={styles['hero__code-input']}
+        aria-label={t('hero.codePlaceholder')}
+        className={styles.input}
         maxLength={12}
         {...register('code')}
       />
-      <button type="submit" className={styles['hero__code-submit']} aria-label={t('hero.submitCode')}>
+      <button
+        type="submit"
+        className={styles.submit}
+        aria-label={t('hero.submitCode')}
+      >
         <svg
-          width="18"
-          height="18"
+          width="16"
+          height="16"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
         >
           <path d="M5 12h14" />
-          <path d="M12 5l7 7-7 7" />
+          <path d="M13 6l6 6-6 6" />
         </svg>
       </button>
     </form>
