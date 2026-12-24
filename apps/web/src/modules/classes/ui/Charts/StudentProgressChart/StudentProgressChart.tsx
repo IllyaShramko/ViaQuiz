@@ -1,5 +1,6 @@
 import Chart from 'react-apexcharts';
 import type { ApexOptions } from 'apexcharts';
+import { BarChartLineIcon } from '../../classesIcons';
 import type { StudentProgressChartProps } from './StudentProgressChart.types';
 import styles from './StudentProgressChart.module.css';
 
@@ -30,19 +31,20 @@ export function StudentProgressChart({
         <div className={styles.chartHeader}>
           <div>
             <h3 className={styles.chartTitle}>{title}</h3>
-            <span className={styles.chartSubtitle}>Динаміка оцінок за 12-бальною шкалою</span>
+            <span className={styles.chartSubtitle}>12-бальна шкала</span>
           </div>
         </div>
         <div className={styles.emptyChart}>
-          <svg className={styles.emptyIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-          </svg>
+          <div className={styles.emptyIconChip}>
+            <BarChartLineIcon size={24} className={styles.emptyIcon} />
+          </div>
           <p>Немає даних для побудови графіка прогресу</p>
         </div>
       </div>
     );
   }
 
+  // ApexCharts requires concrete hex/rgba colors rather than CSS custom properties
   const options: ApexOptions = {
     chart: {
       type: 'area',
@@ -67,19 +69,19 @@ export function StudentProgressChart({
       type: 'gradient',
       gradient: {
         shadeIntensity: 1,
-        opacityFrom: 0.24,
-        opacityTo: 0.01,
-        stops: [0, 95, 100],
+        opacityFrom: 0.16,
+        opacityTo: 0,
+        stops: [0, 100],
       },
     },
     stroke: {
       curve: 'smooth',
-      width: 2.5,
+      width: 2,
     },
     markers: {
       size: grades.length === 1 ? 6 : 4,
       colors: ['#863bff'],
-      strokeColors: '#12121a',
+      strokeColors: '#19191b',
       strokeWidth: 2,
       hover: {
         size: 6,
@@ -89,7 +91,7 @@ export function StudentProgressChart({
       enabled: false,
     },
     grid: {
-      borderColor: 'rgba(255, 255, 255, 0.06)',
+      borderColor: 'rgba(237, 237, 237, 0.06)',
       strokeDashArray: 3,
       xaxis: {
         lines: {
@@ -102,29 +104,29 @@ export function StudentProgressChart({
         },
       },
       padding: {
-        top: 6,
+        top: 8,
         right: 12,
         bottom: 0,
-        left: 6,
+        left: 8,
       },
     },
     xaxis: {
       categories: axisCategories,
       labels: {
         style: {
-          colors: '#9090a8',
+          colors: '#85858b',
           fontSize: '11px',
-          fontFamily: 'inherit',
+          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
         },
         rotate: -25,
         rotateAlways: false,
         hideOverlappingLabels: true,
       },
       axisBorder: {
-        color: 'rgba(255, 255, 255, 0.08)',
+        color: 'rgba(237, 237, 237, 0.08)',
       },
       axisTicks: {
-        color: 'rgba(255, 255, 255, 0.08)',
+        color: 'rgba(237, 237, 237, 0.08)',
       },
       tooltip: {
         enabled: false,
@@ -136,9 +138,9 @@ export function StudentProgressChart({
       tickAmount: 6,
       labels: {
         style: {
-          colors: '#9090a8',
+          colors: '#85858b',
           fontSize: '11px',
-          fontFamily: 'inherit',
+          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
         },
         formatter: (val) => `${Math.round(val)}`,
       },
@@ -155,12 +157,12 @@ export function StudentProgressChart({
         const accuracy = accuracies[dataPointIndex];
 
         return `
-          <div style="background: #1a1a26; border: 1px solid #2a2a3a; padding: 10px 12px; border-radius: 8px; font-family: inherit; min-width: 170px;">
-            <div style="font-weight: 600; color: #f0f0f5; font-size: 13px; margin-bottom: 3px;">${quizName}</div>
-            ${courseName ? `<div style="color: #9090a8; font-size: 11px; margin-bottom: 4px;">${courseName} · ${dateLabel}</div>` : `<div style="color: #9090a8; font-size: 11px; margin-bottom: 4px;">${dateLabel}</div>`}
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.06);">
-              <span style="color: #f0f0f5; font-weight: 600; font-size: 13px;">Оцінка: ${grade} / 12</span>
-              ${typeof accuracy === 'number' ? `<span style="color: #9090a8; font-size: 12px;">${accuracy}%</span>` : ''}
+          <div style="background: var(--color-bg-surface, #232325); border: 1px solid var(--vq-hairline-strong, rgba(237, 237, 237, 0.14)); padding: 12px; border-radius: 8px; font-family: var(--font-family, Inter, sans-serif); min-width: 176px;">
+            <div style="font-weight: 500; color: var(--color-text-primary, #ededed); font-size: 13px; margin-bottom: 4px;">${quizName}</div>
+            ${courseName ? `<div style="color: var(--color-text-secondary, #a1a1a6); font-size: 12px; margin-bottom: 8px;">${courseName} · <span style="font-family: 'JetBrains Mono', ui-monospace, monospace;">${dateLabel}</span></div>` : `<div style="color: var(--color-text-secondary, #a1a1a6); font-size: 12px; font-family: 'JetBrains Mono', ui-monospace, monospace; margin-bottom: 8px;">${dateLabel}</div>`}
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid rgba(237, 237, 237, 0.08); font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums;">
+              <span style="color: var(--color-text-primary, #ededed); font-weight: 500; font-size: 13px;">${grade} / 12</span>
+              ${typeof accuracy === 'number' ? `<span style="color: var(--color-text-secondary, #a1a1a6); font-size: 12px;">${accuracy}%</span>` : ''}
             </div>
           </div>
         `;
@@ -183,7 +185,7 @@ export function StudentProgressChart({
       <div className={styles.chartHeader}>
         <div>
           <h3 className={styles.chartTitle}>{title}</h3>
-          <span className={styles.chartSubtitle}>Динаміка оцінок за 12-бальною шкалою</span>
+          <span className={styles.chartSubtitle}>12-бальна шкала</span>
         </div>
       </div>
       <div className={styles.chartBody}>

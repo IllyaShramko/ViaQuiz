@@ -11,6 +11,7 @@ import {
   CourseHistoryTab,
   CourseInstructorCard,
   InviteTeacherModal,
+  ArrowLeftLineIcon,
   type CourseTabType,
 } from '../../../modules/classes';
 import { useAuth } from '../../../modules/auth';
@@ -52,9 +53,7 @@ export function CourseDetailsPage() {
   if (isCourseLoading) {
     return (
       <div className={styles.container}>
-        <div style={{ textAlign: 'center', padding: '80px 0', color: '#9090a8' }}>
-          Завантаження даних курсу...
-        </div>
+        <div className={styles.loadingState}>Завантаження даних курсу</div>
       </div>
     );
   }
@@ -62,24 +61,15 @@ export function CourseDetailsPage() {
   if (courseError || !course) {
     return (
       <div className={styles.container}>
-        <div
-          style={{
-            background: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid #ef4444',
-            color: '#fca5a5',
-            padding: '20px',
-            borderRadius: '12px',
-          }}
-        >
-          Курс не знайдено або сталася помилка.
-          <br />
+        <div className={styles.errorBanner} role="alert">
+          <span>Курс не знайдено або сталася помилка</span>
           <button
             type="button"
             onClick={() => navigate(classUuid ? `/classes/${classUuid}` : '/classes')}
             className={styles.backButton}
-            style={{ marginTop: '12px' }}
           >
-            ← Повернутися до класу
+            <ArrowLeftLineIcon size={16} />
+            <span>Повернутися до класу</span>
           </button>
         </div>
       </div>

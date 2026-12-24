@@ -1,4 +1,4 @@
-import { PlusIcon } from '../../../../../shared';
+import { PlusLineIcon } from '../../classesIcons';
 import type { ClassTabsProps } from './ClassTabs.types';
 import styles from './ClassTabs.module.css';
 
@@ -23,7 +23,7 @@ export function ClassTabs({
           onClick={() => onTabChange('students')}
         >
           <span>Учні</span>
-          <span className={styles.countBadge}>{studentsCount}</span>
+          <span className={styles.countMeta}>{studentsCount}</span>
         </button>
 
         <button
@@ -34,7 +34,7 @@ export function ClassTabs({
           onClick={() => onTabChange('courses')}
         >
           <span>Курси</span>
-          <span className={styles.countBadge}>{coursesCount}</span>
+          <span className={styles.countMeta}>{coursesCount}</span>
         </button>
 
         <button
@@ -54,7 +54,7 @@ export function ClassTabs({
           className={`${styles.tabButton} ${activeTab === 'history' ? styles.isActive : ''}`}
           onClick={() => onTabChange('history')}
         >
-          <span>Історія</span>
+          <span>Історія сесій</span>
         </button>
       </div>
 
@@ -71,7 +71,7 @@ export function ClassTabs({
                 : 'Додати нового учня до класу'
             }
           >
-            <PlusIcon size={15} />
+            <PlusLineIcon size={16} />
             <span>Додати учня</span>
           </button>
         )}
@@ -88,7 +88,7 @@ export function ClassTabs({
                 : 'Створити новий курс у класі'
             }
           >
-            <PlusIcon size={15} />
+            <PlusLineIcon size={16} />
             <span>Створити курс</span>
           </button>
         )}

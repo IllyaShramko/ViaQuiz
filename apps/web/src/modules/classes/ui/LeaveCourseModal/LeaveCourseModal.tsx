@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, Modal, WarningIcon } from '../../../../shared';
+import { Button, Modal } from '../../../../shared';
 import { useLeaveCourseMutation } from '../../api/classesApi';
+import { WarningLineIcon } from '../classesIcons';
 import type { LeaveCourseModalProps } from './LeaveCourseModal.types';
 import styles from './LeaveCourseModal.module.css';
 
@@ -29,7 +30,7 @@ export function LeaveCourseModal({
     } catch (err: unknown) {
       const apiErr = err as { data?: { message?: string } };
       setErrorMessage(
-        apiErr.data?.message || 'Не вдалося покинути курс. Спробуйте пізніше.',
+        apiErr.data?.message || 'Не вдалося покинути курс — спробуйте пізніше',
       );
     }
   };
@@ -65,7 +66,7 @@ export function LeaveCourseModal({
       </p>
 
       <div className={styles.warningBox}>
-        <WarningIcon size={16} className={styles.warningIcon} aria-hidden="true" />
+        <WarningLineIcon size={16} className={styles.warningIcon} />
         <span>
           Керівництво курсом автоматично повернеться до куратора класу. Усі створені сесії
           та результати учнів залишаться у курсі.
@@ -73,9 +74,9 @@ export function LeaveCourseModal({
       </div>
 
       {errorMessage && (
-        <p className={styles.error} role="alert">
+        <div className={styles.error} role="alert">
           {errorMessage}
-        </p>
+        </div>
       )}
     </Modal>
   );

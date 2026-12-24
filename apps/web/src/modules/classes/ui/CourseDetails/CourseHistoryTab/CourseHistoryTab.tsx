@@ -5,7 +5,7 @@ export function CourseHistoryTab({ courseUuid }: CourseHistoryTabProps) {
   return (
     <SessionsHistoryTable
       courseUuid={courseUuid}
-      searchPlaceholder="Пошук за назвою вікторини..."
+      searchPlaceholder="Пошук за назвою"
     />
   );
 }

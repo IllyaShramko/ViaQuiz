@@ -1,22 +1,20 @@
 .card {
-  background: var(--color-bg-elevated, #12121a);
-  border: 1px solid var(--color-border, #2a2a3a);
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
   border-radius: 12px;
-  padding: 18px 20px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   transition:
-    background-color var(--transition-fast, 150ms ease-in-out),
-    border-color var(--transition-fast, 150ms ease-in-out),
-    transform 120ms ease;
+    background-color 160ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 160ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .card:hover {
-  background: var(--color-bg-surface, #1a1a26);
-  border-color: rgba(134, 59, 255, 0.45);
-  transform: translateY(-1px);
+  background-color: #1f1f22;
+  border-color: var(--vq-hairline-strong, rgba(237, 237, 237, 0.14));
 }
 
 .header {
@@ -29,27 +27,28 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .courseName {
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1.35;
-  color: var(--color-text-primary, #f0f0f5);
+  color: var(--color-text-primary, #ededed);
   margin: 0;
 }
 
 .classTag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: var(--radius-full, 9999px);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--color-border, #2a2a3a);
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.75rem;
-  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: var(--color-bg-surface, #232325);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  color: var(--color-text-secondary, #a1a1a6);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -59,27 +58,30 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 0.84rem;
-  color: var(--color-text-secondary, #9090a8);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-secondary, #a1a1a6);
   font-variant-numeric: tabular-nums;
 }
 
 .metaStrong {
-  color: var(--color-text-primary, #f0f0f5);
-  font-weight: 600;
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  color: var(--color-text-primary, #ededed);
+  font-weight: 500;
 }
 
 .metaDot {
-  color: var(--color-text-muted, #606078);
+  color: var(--color-text-muted, #85858b);
 }
 
 .curatorText {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted, #606078);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-muted, #85858b);
 }
 
 .curatorHighlight {
-  color: var(--color-text-secondary, #9090a8);
+  color: var(--color-text-secondary, #a1a1a6);
   font-weight: 500;
 }
 
@@ -87,7 +89,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 12px;
+  border-top: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
   padding-top: 12px;
   margin-top: auto;
 }
@@ -95,45 +98,73 @@
 .viewLink {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--color-text-primary, #f0f0f5);
+  gap: 8px;
+  color: var(--color-text-primary, #ededed);
   text-decoration: none;
   font-weight: 500;
-  font-size: 0.84rem;
-  transition: color var(--transition-fast, 150ms ease-in-out);
+  font-size: 14px;
+  line-height: 20px;
+  border-radius: 4px;
+  transition: color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .viewLinkArrow {
-  color: var(--color-text-muted, #606078);
+  color: var(--color-text-muted, #85858b);
   transition:
-    color var(--transition-fast, 150ms ease-in-out),
-    transform var(--transition-fast, 150ms ease-in-out);
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .viewLink:hover {
-  color: var(--color-accent-hover, #9b5cff);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .viewLink:hover .viewLinkArrow {
-  color: var(--color-accent-hover, #9b5cff);
+  color: var(--color-text-primary, #ededed);
   transform: translateX(2px);
+}
+
+.viewLink:focus {
+  outline: none;
+}
+
+.viewLink:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }
 
 .leaveButton {
   background: transparent;
   border: 1px solid transparent;
-  color: var(--color-text-muted, #606078);
-  font-size: 0.8rem;
+  color: var(--color-text-muted, #85858b);
+  font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
-  padding: 4px 8px;
+  line-height: 1;
+  height: 28px;
+  padding: 0 8px;
   border-radius: 6px;
+  cursor: pointer;
   transition:
-    color var(--transition-fast, 150ms ease-in-out),
-    background-color var(--transition-fast, 150ms ease-in-out);
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .leaveButton:hover {
-  color: #f87171;
-  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-error, #e5484d);
+  background-color: rgba(229, 72, 77, 0.12);
+}
+
+.leaveButton:active {
+  transform: scale(0.98);
+}
+
+.leaveButton:focus {
+  outline: none;
+}
+
+.leaveButton:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }

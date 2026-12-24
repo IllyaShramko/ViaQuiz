@@ -15,31 +15,36 @@
 .presetGroup {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: var(--color-bg-elevated, #12121a);
-  border: 1px solid var(--color-border, #2a2a3a);
-  border-radius: 10px;
+  height: 36px;
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  border-radius: 8px;
 }
 
 .presetBtn {
-  padding: 5px 11px;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 4px;
   background: transparent;
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  color: var(--color-text-secondary, #a1a1a6);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
   cursor: pointer;
+  white-space: nowrap;
   transition:
-    color var(--transition-fast, 150ms ease-in-out),
-    background-color var(--transition-fast, 150ms ease-in-out),
-    border-color var(--transition-fast, 150ms ease-in-out);
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .presetBtn:hover:not(.isActive) {
-  color: var(--color-text-primary, #f0f0f5);
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text-primary, #ededed);
 }
 
 .presetBtn:focus {
@@ -47,15 +52,16 @@
 }
 
 .presetBtn:focus-visible {
-  outline: 2px solid var(--color-border-focus, #863bff);
+  outline: 2px solid var(--color-accent, #863bff);
   outline-offset: -2px;
 }
 
 .isActive {
-  background: var(--color-bg-surface, #1a1a26);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-primary, #f0f0f5);
-  font-weight: 600;
+  background: linear-gradient(180deg, #27272a 0%, #202022 100%);
+  border-color: var(--color-border, rgba(237, 237, 237, 0.08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--color-text-primary, #ededed);
+  font-weight: 500;
 }
 
 .customForm {
@@ -66,43 +72,66 @@
 }
 
 .dateInput {
-  height: 32px;
-  padding: 0 10px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #2a2a3a);
-  background: var(--color-bg-elevated, #12121a);
-  color: var(--color-text-primary, #f0f0f5);
-  font-size: 0.8125rem;
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  background-color: var(--color-bg-elevated, #19191b);
+  color: var(--color-text-primary, #ededed);
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color-scheme: dark;
-  transition: border-color var(--transition-fast, 150ms ease-in-out);
+  transition: border-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.dateInput:hover {
+  border-color: var(--vq-hairline-strong, rgba(237, 237, 237, 0.14));
 }
 
 .dateInput:focus {
   outline: none;
-  border-color: var(--color-border-focus, #863bff);
+  border-color: var(--color-accent, #863bff);
 }
 
 .dateSeparator {
-  color: var(--color-text-muted, #606078);
-  font-size: 0.85rem;
+  color: var(--color-text-muted, #85858b);
+  font-size: 14px;
 }
 
 .applyBtn {
-  height: 32px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: var(--color-accent, #863bff);
-  color: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  border: none;
+  background-color: #ededed;
+  color: #0f0f10;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   cursor: pointer;
-  transition: background-color var(--transition-fast, 150ms ease-in-out);
+  white-space: nowrap;
+  transition:
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .applyBtn:hover:not(:disabled) {
-  background: var(--color-accent-hover, #9b5cff);
+  background-color: #ffffff;
+}
+
+.applyBtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.applyBtn:focus {
+  outline: none;
+}
+
+.applyBtn:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }
 
 .applyBtn:disabled {
@@ -111,8 +140,11 @@
 }
 
 .rangeLabel {
-  font-size: 0.8125rem;
-  color: var(--color-text-muted, #606078);
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--color-text-muted, #85858b);
   font-variant-numeric: tabular-nums;
 }
 
@@ -120,7 +152,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: opacity 150ms ease;
+  transition: opacity 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .isFetching {
@@ -130,41 +162,45 @@
 .metricsGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .metricCard {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 16px 18px;
+  gap: 8px;
+  padding: 20px;
   border-radius: 12px;
-  background: var(--color-bg-elevated, #12121a);
-  border: 1px solid var(--color-border, #2a2a3a);
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
 }
 
 .metricLabel {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--color-text-secondary, #9090a8);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-text-secondary, #a1a1a6);
 }
 
 .metricValue {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-primary, #f0f0f5);
+  color: var(--color-text-primary, #ededed);
 }
 
 .metricSub {
-  font-size: 0.78rem;
-  color: var(--color-text-muted, #606078);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted, #85858b);
 }
 
 .listCard {
-  background: var(--color-bg-elevated, #12121a);
-  border: 1px solid var(--color-border, #2a2a3a);
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
   border-radius: 12px;
   overflow: hidden;
 }
@@ -173,21 +209,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: rgba(237, 237, 237, 0.02);
+  border-bottom: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
 }
 
 .listTitle {
   margin: 0;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--color-text-primary, #f0f0f5);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-text-primary, #ededed);
 }
 
 .listHint {
-  font-size: 0.78rem;
-  color: var(--color-text-muted, #606078);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted, #85858b);
 }
 
 .studentRow {
@@ -195,11 +234,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 11px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.05);
   text-decoration: none;
   color: inherit;
-  transition: background-color 120ms ease;
+  transition: background-color 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .studentRow:last-child {
@@ -207,27 +246,39 @@
 }
 
 .studentRow:hover {
-  background: rgba(255, 255, 255, 0.025);
+  background-color: rgba(237, 237, 237, 0.025);
+}
+
+.studentRow:focus {
+  outline: none;
+}
+
+.studentRow:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: -2px;
 }
 
 .studentInfo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
 .studentRank {
-  width: 22px;
-  font-size: 0.8125rem;
+  width: 24px;
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted, #606078);
+  color: var(--color-text-muted, #85858b);
+  flex-shrink: 0;
 }
 
 .studentName {
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--color-text-primary, #f0f0f5);
+  line-height: 20px;
+  color: var(--color-text-primary, #ededed);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -236,68 +287,84 @@
 .studentStats {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   flex-shrink: 0;
 }
 
 .gradeText {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 13px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-primary, #f0f0f5);
-  min-width: 58px;
+  color: var(--color-text-primary, #ededed);
+  min-width: 64px;
   text-align: right;
 }
 
 .barTrack {
   width: 96px;
   height: 4px;
-  border-radius: var(--radius-full, 9999px);
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  background-color: rgba(237, 237, 237, 0.06);
   overflow: hidden;
 }
 
 .barFill {
+  width: 100%;
   height: 100%;
-  border-radius: var(--radius-full, 9999px);
-  background: var(--color-accent, #863bff);
+  border-radius: 2px;
+  background-color: var(--color-accent, #863bff);
+  transform-origin: left;
 }
 
 .testsCount {
-  min-width: 68px;
+  min-width: 72px;
   text-align: right;
-  font-size: 0.8125rem;
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-secondary, #9090a8);
+  color: var(--color-text-secondary, #a1a1a6);
 }
 
 .rowArrow {
-  color: var(--color-text-muted, #606078);
+  color: var(--color-text-muted, #85858b);
   transition:
-    color var(--transition-fast, 150ms ease-in-out),
-    transform var(--transition-fast, 150ms ease-in-out);
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .studentRow:hover .rowArrow {
-  color: var(--color-text-primary, #f0f0f5);
+  color: var(--color-text-primary, #ededed);
   transform: translateX(2px);
 }
 
 .stateCard {
   padding: 48px 24px;
   border-radius: 12px;
-  background: var(--color-bg-elevated, #12121a);
-  border: 1px solid var(--color-border, #2a2a3a);
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
   text-align: center;
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.9rem;
+  color: var(--color-text-secondary, #a1a1a6);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.errorBanner {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background-color: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(229, 72, 77, 0.32);
+  color: var(--color-text-primary, #ededed);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .emptyCard {
   padding: 48px 24px;
   text-align: center;
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.9rem;
+  color: var(--color-text-secondary, #a1a1a6);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 @media (max-width: 760px) {

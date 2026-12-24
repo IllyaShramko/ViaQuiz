@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, MailIcon, Modal } from '../../../../shared';
+import { Button, Modal } from '../../../../shared';
 import { useInviteTeacherMutation } from '../../api/classesApi';
+import { MailLineIcon } from '../classesIcons';
 import {
   inviteTeacherSchema,
   type InviteTeacherFormData,
@@ -40,7 +41,7 @@ function InviteTeacherForm({
       </p>
 
       <div className={styles.infoBox}>
-        <MailIcon size={16} className={styles.infoIcon} aria-hidden="true" />
+        <MailLineIcon size={16} className={styles.infoIcon} />
         <span>
           Запрошення буде надіслано на email або надійде у кабінет викладача. Якщо користувач
           ще не зареєстрований, він отримає посилання для реєстрації.
@@ -55,7 +56,7 @@ function InviteTeacherForm({
           id={inputId}
           type="text"
           className={`${styles.input} ${errors.search ? styles.inputError : ''}`}
-          placeholder="Наприклад: teacher_oleg або oleg@school.ua"
+          placeholder="teacher_oleg або oleg@school.ua"
           disabled={isLoading}
           aria-invalid={Boolean(errors.search)}
           aria-describedby={errors.search ? errorId : undefined}
@@ -70,9 +71,9 @@ function InviteTeacherForm({
       </div>
 
       {errorMessage && (
-        <p className={styles.error} role="alert">
+        <div className={styles.errorBanner} role="alert">
           {errorMessage}
-        </p>
+        </div>
       )}
     </form>
   );
@@ -118,7 +119,13 @@ export function InviteTeacherModal({
           <Button variant="secondary" onClick={onClose} disabled={isLoading}>
             Скасувати
           </Button>
-          <Button type="submit" form={formId} variant="primary" disabled={isLoading}>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            className={styles.primaryBtn}
+            disabled={isLoading}
+          >
             {isLoading ? 'Надсилання...' : 'Надіслати запрошення'}
           </Button>
         </>

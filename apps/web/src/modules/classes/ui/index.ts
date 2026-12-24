@@ -1,4 +1,24 @@
 export {
+  PlusLineIcon,
+  ArrowLeftLineIcon,
+  ArrowRightLineIcon,
+  ChevronRightLineIcon,
+  CopyLineIcon,
+  CheckLineIcon,
+  LockLineIcon,
+  TrashLineIcon,
+  MoreHorizontalLineIcon,
+  BarChartLineIcon,
+  UserPlusLineIcon,
+  HourglassLineIcon,
+  BellLineIcon,
+  MailLineIcon,
+  WarningLineIcon,
+  RefreshLineIcon,
+  UsersLineIcon,
+} from './classesIcons';
+
+export {
   AddStudentModal,
   type AddStudentModalProps,
 } from './AddStudentModal';

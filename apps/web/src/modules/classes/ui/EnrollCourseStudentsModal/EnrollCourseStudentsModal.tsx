@@ -126,6 +126,7 @@ export function EnrollCourseStudentsModal({
             type="submit"
             form={formId}
             variant="primary"
+            className={styles.primaryBtn}
             disabled={isLoading || availableSlots <= 0 || selectedUuids.length === 0}
           >
             {isLoading
@@ -137,7 +138,7 @@ export function EnrollCourseStudentsModal({
     >
       <form id={formId} onSubmit={handleSubmit(onSubmit)} className={styles.form} noValidate>
         <div className={styles.limitCard}>
-          <span className={styles.limitLabel}>Зараховано / Ліміт курсу:</span>
+          <span className={styles.limitLabel}>Зараховано / ліміт курсу</span>
           <span
             className={`${styles.limitValue} ${
               availableSlots <= 0 ? styles.limitValueReached : styles.limitValueOk
@@ -149,7 +150,7 @@ export function EnrollCourseStudentsModal({
 
         {availableSlots <= 0 && (
           <div className={styles.errorBanner} role="alert">
-            У курсі досягнуто максимального ліміту в {maxCourseStudents} учнів.
+            У курсі досягнуто максимального ліміту в {maxCourseStudents} учнів
           </div>
         )}
 
@@ -162,7 +163,8 @@ export function EnrollCourseStudentsModal({
         <div className={styles.formGroup}>
           <div className={styles.labelRow}>
             <span className={styles.formLabel}>
-              Учні класу, доступні для зарахування ({selectedUuids.length} обрано)
+              Учні класу, доступні для зарахування{' '}
+              <span className={styles.countMeta}>({selectedUuids.length} обрано)</span>
             </span>
             {filteredStudents.length > 0 && availableSlots > 0 && (
               <button
@@ -181,8 +183,8 @@ export function EnrollCourseStudentsModal({
           {availableStudents.length > 5 && (
             <input
               type="text"
-              placeholder="Пошук учня за ім'ям або логіном..."
-              aria-label="Пошук учня за ім'ям або логіном"
+              placeholder="Пошук учня"
+              aria-label="Пошук учня"
               className={styles.searchInput}
               value={search}
               onChange={(e) => setSearch(e.target.value)}

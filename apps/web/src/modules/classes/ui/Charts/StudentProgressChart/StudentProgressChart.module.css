@@ -1,8 +1,8 @@
 .chartCard {
-  background: var(--color-bg-elevated, #12121a);
-  border: 1px solid var(--color-border, #2a2a3a);
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
   border-radius: 12px;
-  padding: 18px 20px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   min-height: 360px;
@@ -12,20 +12,23 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .chartTitle {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-text-primary, #f0f0f5);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-text-primary, #ededed);
   margin: 0;
 }
 
 .chartSubtitle {
   display: block;
-  font-size: 0.8rem;
-  color: var(--color-text-secondary, #9090a8);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-secondary, #a1a1a6);
   margin-top: 2px;
 }
 
@@ -57,18 +60,28 @@
   align-items: center;
   justify-content: center;
   min-height: 260px;
-  color: var(--color-text-muted, #606078);
-  font-size: 0.875rem;
+  color: var(--color-text-muted, #85858b);
+  font-size: 14px;
+  line-height: 20px;
   text-align: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .emptyChart p {
   margin: 0;
 }
 
+.emptyIconChip {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--color-bg-surface, #232325);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .emptyIcon {
-  width: 36px;
-  height: 36px;
-  opacity: 0.55;
+  color: var(--color-text-muted, #85858b);
 }

@@ -9,102 +9,112 @@
 .tabs {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: var(--color-bg-elevated, #12121a);
-  border: 1px solid var(--color-border, #2a2a3a);
-  border-radius: 10px;
+  height: 36px;
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  border-radius: 8px;
 }
 
 .tabButton {
   display: inline-flex;
   align-items: center;
+  height: 28px;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 4px;
   background: transparent;
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.3;
+  color: var(--color-text-secondary, #a1a1a6);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
   cursor: pointer;
+  white-space: nowrap;
   transition:
-    color var(--transition-fast, 150ms ease-in-out),
-    background-color var(--transition-fast, 150ms ease-in-out),
-    border-color var(--transition-fast, 150ms ease-in-out);
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .tabButton:hover:not(.isActive) {
-  color: var(--color-text-primary, #f0f0f5);
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text-primary, #ededed);
 }
 
-/* Override global *:focus-visible box around segmented tabs for keyboard-only focus */
 .tabButton:focus {
   outline: none;
 }
 
 .tabButton:focus-visible {
-  outline: 2px solid var(--color-border-focus, #863bff);
+  outline: 2px solid var(--color-accent, #863bff);
   outline-offset: -2px;
 }
 
 .isActive {
-  background: var(--color-bg-surface, #1a1a26);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-primary, #f0f0f5);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, #27272a 0%, #202022 100%);
+  border-color: var(--color-border, rgba(237, 237, 237, 0.08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--color-text-primary, #ededed);
+  font-weight: 500;
 }
 
-.countBadge {
-  font-size: 0.75rem;
-  font-weight: 600;
+.countMeta {
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted, #606078);
-  padding: 1px 6px;
-  border-radius: var(--radius-full, 9999px);
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text-muted, #85858b);
 }
 
-.isActive .countBadge {
-  color: var(--color-text-secondary, #9090a8);
-  background: rgba(255, 255, 255, 0.07);
+.isActive .countMeta {
+  color: var(--color-text-secondary, #a1a1a6);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .primaryAction {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: var(--color-accent, #863bff);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border: none;
+  background-color: #ededed;
+  color: #0f0f10;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   cursor: pointer;
+  white-space: nowrap;
   transition:
-    background-color var(--transition-fast, 150ms ease-in-out),
-    border-color var(--transition-fast, 150ms ease-in-out),
-    transform 100ms ease;
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .primaryAction:hover:not(:disabled) {
-  background: var(--color-accent-hover, #9b5cff);
-  border-color: rgba(255, 255, 255, 0.2);
+  background-color: #ffffff;
 }
 
 .primaryAction:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.98);
+}
+
+.primaryAction:focus {
+  outline: none;
+}
+
+.primaryAction:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }
 
 .primaryAction:disabled {
@@ -116,9 +126,5 @@
   .tabs {
     width: 100%;
     overflow-x: auto;
-  }
-
-  .tabButton {
-    white-space: nowrap;
   }
 }

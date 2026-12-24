@@ -1,4 +1,5 @@
 import { pluralize } from '../../../../shared';
+import { BellLineIcon, ChevronRightLineIcon } from '../classesIcons';
 import type { CourseInvitationsBannerProps } from './CourseInvitationsBanner.types';
 import styles from './CourseInvitationsBanner.module.css';
 
@@ -12,31 +13,30 @@ export function CourseInvitationsBanner({
     <div className={styles.banner}>
       <div className={styles.leftSection}>
         <div className={styles.iconWrapper}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-          </svg>
+          <BellLineIcon size={16} />
         </div>
         <div className={styles.textContent}>
           <h4 className={styles.title}>
-            У вас є {count}{' '}
-            {pluralize(count, {
-              uk: ['нове запрошення', 'нові запрошення', 'нових запрошень'],
-              en: ['new invitation', 'new invitations'],
-            })}{' '}
-            на керівництво {count === 1 ? 'курсом' : 'курсами'}
+            <span className={styles.statusDot} aria-hidden="true" />
+            <span>
+              {count}{' '}
+              {pluralize(count, {
+                uk: ['нове запрошення', 'нові запрошення', 'нових запрошень'],
+                en: ['new invitation', 'new invitations'],
+              })}{' '}
+              на керівництво {count === 1 ? 'курсом' : 'курсами'}
+            </span>
           </h4>
           <p className={styles.subtitle}>
-            Куратори запросили вас стати ведучим викладачем у своїх курсах.
+            Куратори запросили вас вести курси в їхніх класах
           </p>
         </div>
       </div>
 
       <button type="button" className={styles.viewBtn} onClick={onOpenModal}>
-        <span>Переглянути ({count})</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
+        <span>Переглянути</span>
+        <span className={styles.countMeta}>{count}</span>
+        <ChevronRightLineIcon size={16} />
       </button>
     </div>
   );

@@ -37,7 +37,7 @@ function CreateClassForm({
   return (
     <form id={formId} onSubmit={handleSubmit(onSubmitForm)} className={styles.form} noValidate>
       <div className={styles.limitCard}>
-        <span className={styles.limitLabel}>Активні класи:</span>
+        <span className={styles.limitLabel}>Активні класи</span>
         <span
           className={`${styles.limitValue} ${
             isLimitReached ? styles.limitValueReached : styles.limitValueOk
@@ -49,8 +49,7 @@ function CreateClassForm({
 
       {isLimitReached && (
         <div className={styles.errorBanner} role="alert">
-          Досягнуто ліміту в {maxClasses} активних класів. Архівуйте або видаліть
-          непотрібний клас, щоб створити новий.
+          Досягнуто ліміту в {maxClasses} активних класів — архівуйте або видаліть один, щоб створити новий
         </div>
       )}
 
@@ -139,6 +138,7 @@ export function CreateClassModal({
             type="submit"
             form={formId}
             variant="primary"
+            className={styles.primaryBtn}
             disabled={isLoading || isLimitReached}
           >
             {isLoading ? 'Створення...' : 'Створити клас'}

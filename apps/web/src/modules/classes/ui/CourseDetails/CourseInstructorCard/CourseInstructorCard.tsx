@@ -1,5 +1,5 @@
 import { useCancelInvitationMutation } from '../../../api/classesApi';
-import { HourglassIcon } from '../../../../../shared';
+import { HourglassLineIcon, UserPlusLineIcon } from '../../classesIcons';
 import type { CourseInstructorCardProps } from './CourseInstructorCard.types';
 import styles from './CourseInstructorCard.module.css';
 
@@ -39,7 +39,7 @@ export function CourseInstructorCard({
         inviteUuid,
       }).unwrap();
     } catch {
-      // Ignored
+      // Handled by RTK Query mutation state
     }
   };
 
@@ -52,17 +52,16 @@ export function CourseInstructorCard({
           <span className={styles.avatar} aria-hidden="true">
             {avatarLetter}
           </span>
-          <span className={styles.label}>Викладач:</span>
+          <span className={styles.label}>Викладач</span>
           <span className={styles.teacherName}>{teacherDisplayName}</span>
           {currentTeacher?.login && (
             <span className={styles.teacherLogin}>@{currentTeacher.login}</span>
           )}
-          <span
-            className={`${styles.roleTag} ${
-              isDelegatedTeacher ? styles.roleTagDelegated : ''
-            }`}
-          >
-            {isDelegatedTeacher ? 'Ведучий викладач' : 'Куратор курсу'}
+          <span className={styles.roleTag}>
+            {isDelegatedTeacher && (
+              <span className={styles.roleDot} aria-hidden="true" />
+            )}
+            <span>{isDelegatedTeacher ? 'Ведучий викладач' : 'Куратор курсу'}</span>
           </span>
           {isDelegatedTeacher && curatorDisplayName && (
             <span className={styles.curatorHint}>Куратор класу: {curatorDisplayName}</span>
@@ -75,22 +74,7 @@ export function CourseInstructorCard({
             className={styles.inviteButton}
             onClick={onOpenInviteModal}
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="8.5" cy="7" r="4" />
-              <line x1="20" y1="8" x2="20" y2="14" />
-              <line x1="23" y1="11" x2="17" y2="11" />
-            </svg>
+            <UserPlusLineIcon size={16} />
             <span>{isDelegatedTeacher ? 'Змінити викладача' : 'Призначити викладача'}</span>
           </button>
         )}
@@ -99,10 +83,10 @@ export function CourseInstructorCard({
       {pendingInvitation && (
         <div className={styles.pendingRow}>
           <div className={styles.pendingText}>
-            <HourglassIcon size={14} />
+            <HourglassLineIcon size={16} />
             <span>
               Очікує підтвердження від{' '}
-              <strong>
+              <strong className={styles.pendingHandle}>
                 {pendingInvitation.invitedLogin
                   ? `@${pendingInvitation.invitedLogin}`
                   : pendingInvitation.invitedEmail}
@@ -117,7 +101,7 @@ export function CourseInstructorCard({
               onClick={() => handleCancelInvite(pendingInvitation.uuid)}
               disabled={isCanceling}
             >
-              {isCanceling ? 'Скасування...' : 'Скасувати'}
+              {isCanceling ? 'Скасування' : 'Скасувати'}
             </button>
           )}
         </div>

@@ -10,6 +10,7 @@ import {
   ClassStudentsTab,
   ClassCoursesTab,
   ClassPerformanceTab,
+  ArrowLeftLineIcon,
   type ClassTabType,
 } from '../../../modules/classes';
 import { SessionsHistoryTable } from '../../../modules/reports';
@@ -47,7 +48,7 @@ export function ClassDetailsPage() {
   if (isLoading) {
     return (
       <div className={styles.container}>
-        <div className={styles.loadingState}>Завантаження даних класу...</div>
+        <div className={styles.loadingState}>Завантаження даних класу</div>
       </div>
     );
   }
@@ -55,14 +56,15 @@ export function ClassDetailsPage() {
   if (error || !classroom) {
     return (
       <div className={styles.container}>
-        <div className={styles.errorBanner}>
-          <span>Клас не знайдено або сталася помилка.</span>
+        <div className={styles.errorBanner} role="alert">
+          <span>Клас не знайдено або сталася помилка</span>
           <button
             type="button"
             onClick={() => navigate('/classes')}
             className={styles.backButton}
           >
-            ← Повернутися до списку класів
+            <ArrowLeftLineIcon size={16} />
+            <span>Повернутися до списку класів</span>
           </button>
         </div>
       </div>
@@ -130,7 +132,7 @@ export function ClassDetailsPage() {
       {activeTab === 'history' && (
         <SessionsHistoryTable
           classUuid={classroom.uuid}
-          searchPlaceholder="Пошук тестувань класу..."
+          searchPlaceholder="Пошук тестувань"
         />
       )}
 

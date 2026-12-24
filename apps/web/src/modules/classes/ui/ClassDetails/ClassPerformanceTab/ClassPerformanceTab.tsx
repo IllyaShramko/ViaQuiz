@@ -24,7 +24,7 @@ export function ClassPerformanceTab({ classUuid }: ClassPerformanceTabProps) {
       isLoading={isLoading}
       isFetching={isFetching}
       isError={isError}
-      emptyStudentsText="У цьому класі ще немає учнів."
+      emptyStudentsText="У цьому класі ще немає учнів"
       {...periodFilter}
     />
   );

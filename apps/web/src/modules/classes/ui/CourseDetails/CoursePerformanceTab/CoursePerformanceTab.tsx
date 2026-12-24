@@ -28,7 +28,7 @@ export function CoursePerformanceTab({
       isLoading={isLoading}
       isFetching={isFetching}
       isError={isError}
-      emptyStudentsText="На цьому курсі ще немає зарахованих учнів."
+      emptyStudentsText="На цьому курсі ще немає зарахованих учнів"
       {...periodFilter}
     />
   );

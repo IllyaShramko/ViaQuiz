@@ -1,18 +1,31 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding-bottom: 40px;
+  padding-bottom: 48px;
+  animation: fadeRise 320ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .loadingState {
-  padding: 80px 0;
+  padding: 64px 24px;
   text-align: center;
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.95rem;
+  color: var(--color-text-secondary, #a1a1a6);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .errorBanner {
@@ -22,24 +35,53 @@
   gap: 12px;
   padding: 20px;
   border-radius: 12px;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
-  font-size: 0.95rem;
+  background-color: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(229, 72, 77, 0.32);
+  color: var(--color-text-primary, #ededed);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .backButton {
-  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #2a2a3a);
-  background: var(--color-bg-elevated, #12121a);
-  color: var(--color-text-primary, #f0f0f5);
-  font-size: 0.875rem;
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  background-color: var(--color-bg-elevated, #19191b);
+  color: var(--color-text-primary, #ededed);
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
-  transition: background-color var(--transition-fast, 150ms ease-in-out);
+  transition:
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .backButton:hover {
-  background: var(--color-bg-hover, #22222e);
+  background-color: var(--color-bg-surface, #232325);
+  border-color: var(--vq-hairline-strong, rgba(237, 237, 237, 0.14));
+}
+
+.backButton:active {
+  transform: scale(0.98);
+}
+
+.backButton:focus {
+  outline: none;
+}
+
+.backButton:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container {
+    animation: none;
+  }
 }

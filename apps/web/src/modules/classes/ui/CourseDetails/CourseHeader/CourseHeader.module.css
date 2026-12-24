@@ -8,27 +8,29 @@
 
 .titleRow {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
   flex-wrap: wrap;
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
   letter-spacing: -0.02em;
-  color: var(--color-text-primary, #f0f0f5);
+  color: var(--color-text-primary, #ededed);
 }
 
-.capacityBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: var(--radius-full, 9999px);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--color-border, #2a2a3a);
-  color: var(--color-text-secondary, #9090a8);
-  font-size: 0.78rem;
-  font-weight: 500;
+.capacityMeta {
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: normal;
+  letter-spacing: 0;
+  color: var(--color-text-muted, #85858b);
+}
+
+@media (max-width: 640px) {
+  .titleRow {
+    font-size: 24px;
+  }
 }

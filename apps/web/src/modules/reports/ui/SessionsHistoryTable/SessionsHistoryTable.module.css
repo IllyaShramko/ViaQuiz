@@ -1,20 +1,20 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 16px;
   width: 100%;
 }
 
 .tableWrapper {
   overflow-x: auto;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  border-radius: 12px;
 }
 
 .table {
   width: 100%;
-  min-width: 850px;
+  min-width: 760px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -28,45 +28,45 @@
 }
 
 .colParticipants {
-  width: 120px;
+  width: 112px;
 }
 
 .colAvgScore {
-  width: 110px;
+  width: 108px;
 }
 
 .colAvgPercent {
-  width: 100px;
+  width: 96px;
 }
 
 .colDate {
-  width: 220px;
+  width: 204px;
 }
 
 .table th {
   position: sticky;
   top: 0;
-  background: var(--color-bg-surface);
-  color: var(--color-text-muted);
-  padding: 1rem;
+  padding: 12px 16px;
+  background-color: rgba(237, 237, 237, 0.02);
+  color: var(--color-text-muted, #85858b);
   text-align: left;
-  font-weight: 500;
-  font-size: 0.875rem;
-  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  border-bottom: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
   white-space: nowrap;
 }
 
 .table td {
-  padding: 1rem;
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-primary);
-  font-size: 0.875rem;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.05);
+  color: var(--color-text-primary, #ededed);
+  font-size: 14px;
+  line-height: 20px;
   overflow-wrap: break-word;
   word-break: break-word;
-}
-
-.nowrapCell {
-  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .table tbody tr:last-child td {
@@ -75,55 +75,145 @@
 
 .row {
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: background-color 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .row:hover {
-  background: var(--color-bg-hover);
+  background-color: rgba(237, 237, 237, 0.025);
+}
+
+.row:focus-within {
+  background-color: rgba(237, 237, 237, 0.03);
 }
 
 .quizNameCell {
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
-  color: var(--color-text-muted);
-  gap: 1rem;
+.quizLink {
+  color: var(--color-text-primary, #ededed);
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 4px;
+}
+
+.row:hover .quizLink,
+.quizLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.quizLink:focus {
+  outline: none;
+}
+
+.quizLink:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
+}
+
+.metaCell {
+  color: var(--color-text-secondary, #a1a1a6);
+}
+
+.numericHeader {
+  text-align: right;
+}
+
+.numericCell {
+  text-align: right;
+  white-space: nowrap;
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary, #ededed);
+}
+
+.dateCell {
+  white-space: nowrap;
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary, #a1a1a6);
+}
+
+.stateCard {
+  padding: 48px 24px;
+  border-radius: 12px;
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  text-align: center;
+  color: var(--color-text-secondary, #a1a1a6);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.errorBanner {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background-color: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(229, 72, 77, 0.32);
+  color: var(--color-text-primary, #ededed);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .pagination {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: 16px;
+  padding-top: 8px;
 }
 
 .paginationBtn {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-primary);
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-md);
+  height: 36px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  color: var(--color-text-primary, #ededed);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
-  transition: background 0.2s;
+  transition:
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .paginationBtn:hover:not(:disabled) {
-  background: var(--color-bg-hover);
+  background-color: var(--color-bg-surface, #232325);
+  border-color: var(--vq-hairline-strong, rgba(237, 237, 237, 0.14));
+}
+
+.paginationBtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.paginationBtn:focus {
+  outline: none;
+}
+
+.paginationBtn:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }
 
 .paginationBtn:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .paginationInfo {
-  color: var(--color-text-secondary);
-  font-size: 0.875rem;
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary, #a1a1a6);
 }

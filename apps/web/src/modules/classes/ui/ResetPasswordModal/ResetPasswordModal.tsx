@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, CheckIcon, CopyIcon, Modal, copyToClipboard } from '../../../../shared';
+import { Button, Modal, copyToClipboard } from '../../../../shared';
 import { useResetStudentPasswordMutation } from '../../api/classesApi';
+import { CheckLineIcon, CopyLineIcon } from '../classesIcons';
 import type { ResetPasswordModalProps } from './ResetPasswordModal.types';
 import styles from './ResetPasswordModal.module.css';
 
@@ -96,6 +97,7 @@ export function ResetPasswordModal({
           {!newCredentials && (
             <Button
               variant="primary"
+              className={styles.primaryBtn}
               onClick={() => void handleReset()}
               disabled={isLoading}
             >
@@ -114,21 +116,21 @@ export function ResetPasswordModal({
       {newCredentials ? (
         <div className={styles.successBox}>
           <h4 className={styles.successTitle}>
-            <CheckIcon size={18} aria-hidden="true" />
-            Пароль успішно оновлено!
+            <CheckLineIcon size={16} />
+            <span>Пароль оновлено</span>
           </h4>
 
           <div className={styles.credentialsCard}>
             <div className={styles.credentialItem}>
-              <span className={styles.credentialLabel}>Учень:</span>
-              <span className={styles.credentialVal}>{newCredentials.studentName}</span>
+              <span className={styles.credentialLabel}>Учень</span>
+              <span className={styles.credentialName}>{newCredentials.studentName}</span>
             </div>
             <div className={styles.credentialItem}>
-              <span className={styles.credentialLabel}>Логін:</span>
+              <span className={styles.credentialLabel}>Логін</span>
               <span className={styles.credentialVal}>{newCredentials.login}</span>
             </div>
             <div className={styles.credentialItem}>
-              <span className={styles.credentialLabel}>Новий пароль:</span>
+              <span className={styles.credentialLabel}>Новий пароль</span>
               <span className={`${styles.credentialVal} ${styles.passwordVal}`}>
                 {newCredentials.newPassword}
               </span>
@@ -137,18 +139,17 @@ export function ResetPasswordModal({
 
           <Button variant="secondary" fullWidth onClick={() => void handleCopy()}>
             {copied ? (
-              <CheckIcon size={16} aria-hidden="true" />
+              <CheckLineIcon size={16} />
             ) : (
-              <CopyIcon size={16} aria-hidden="true" />
+              <CopyLineIcon size={16} />
             )}
-            {copied ? 'Скопійовано в буфер!' : 'Скопіювати новий пароль'}
+            <span>{copied ? 'Скопійовано' : 'Скопіювати новий пароль'}</span>
           </Button>
         </div>
       ) : (
         <div className={styles.promptBlock}>
           <p className={styles.promptTitle}>
-            Ви впевнені, що хочете згенерувати новий пароль для учня{' '}
-            <strong>{studentName}</strong>?
+            Згенерувати новий пароль для учня <strong>{studentName}</strong>?
           </p>
           <p className={styles.promptHint}>
             Попередній пароль перестане діяти, і вам буде надано новий код доступу для

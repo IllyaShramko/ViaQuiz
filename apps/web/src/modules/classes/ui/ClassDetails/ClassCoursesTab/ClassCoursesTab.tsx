@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRightIcon, PlusIcon, pluralizeUk } from '../../../../../shared';
+import { pluralizeUk } from '../../../../../shared';
+import { ArrowRightLineIcon, PlusLineIcon } from '../../classesIcons';
 import type { ClassCoursesTabProps } from './ClassCoursesTab.types';
 import styles from './ClassCoursesTab.module.css';
 
@@ -14,14 +15,14 @@ export function ClassCoursesTab({
       <div className={styles.emptyCard}>
         <h3 className={styles.emptyTitle}>Курсів ще не створено</h3>
         <p className={styles.emptySubtitle}>
-          Створюйте окремі курси (наприклад, Алгебра, Фізика) та зараховуйте учнів із цього класу.
+          Створюйте окремі курси та зараховуйте учнів із цього класу
         </p>
         <button
           type="button"
           className={styles.emptyAction}
           onClick={onOpenCreateCourse}
         >
-          <PlusIcon size={15} />
+          <PlusLineIcon size={16} />
           <span>Створити курс</span>
         </button>
       </div>
@@ -33,9 +34,9 @@ export function ClassCoursesTab({
       {courses.map((course) => {
         const enrolledCount = course._count?.students ?? 0;
         const roomsCount = course._count?.rooms ?? 0;
-        const enrollmentPercent = Math.min(
-          100,
-          Math.round((enrolledCount / maxStudentsPerCourse) * 100),
+        const enrollmentRatio = Math.min(
+          1,
+          Math.max(0, enrolledCount / maxStudentsPerCourse),
         );
         const sessionsWord = pluralizeUk(roomsCount, ['сесія', 'сесії', 'сесій']);
 
@@ -47,14 +48,15 @@ export function ClassCoursesTab({
           >
             <div className={styles.header}>
               <h3 className={styles.title}>{course.name}</h3>
-              <ArrowRightIcon size={16} className={styles.arrow} />
+              <ArrowRightLineIcon size={16} className={styles.arrow} />
             </div>
 
             <div className={styles.meta}>
               <span>
-                <span className={styles.metaStrong}>{enrolledCount}</span> / {maxStudentsPerCourse} учнів
+                <span className={styles.metaStrong}>{enrolledCount}</span>{' '}
+                <span className={styles.metaMono}>/ {maxStudentsPerCourse}</span> учнів
               </span>
-              <span className={styles.metaDot}>·</span>
+              <span className={styles.metaDot} aria-hidden="true">·</span>
               <span>
                 <span className={styles.metaStrong}>{roomsCount}</span> {sessionsWord}
               </span>
@@ -66,7 +68,7 @@ export function ClassCoursesTab({
             >
               <div
                 className={styles.progressFill}
-                style={{ width: `${enrollmentPercent}%` }}
+                style={{ transform: `scaleX(${enrollmentRatio})` }}
               />
             </div>
           </Link>

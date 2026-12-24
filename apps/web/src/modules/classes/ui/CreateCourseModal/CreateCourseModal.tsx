@@ -81,7 +81,7 @@ function CreateCourseForm({
   return (
     <form id={formId} onSubmit={handleSubmit(onSubmitForm)} className={styles.form} noValidate>
       <div className={styles.limitCard}>
-        <span className={styles.limitLabel}>Курсів у цьому класі:</span>
+        <span className={styles.limitLabel}>Курсів у цьому класі</span>
         <span
           className={`${styles.limitValue} ${
             isCourseLimitReached ? styles.limitValueReached : styles.limitValueOk
@@ -93,7 +93,7 @@ function CreateCourseForm({
 
       {isCourseLimitReached && (
         <div className={styles.errorBanner} role="alert">
-          Досягнуто ліміту в {maxClassCourses} курсів для одного класу.
+          Досягнуто ліміту в {maxClassCourses} курсів для одного класу
         </div>
       )}
 
@@ -128,7 +128,8 @@ function CreateCourseForm({
       <div className={styles.formGroup}>
         <div className={styles.labelRow}>
           <span className={styles.formLabel}>
-            Зарахувати учнів до курсу ({selectedUuids.length} / 50)
+            Зарахувати учнів до курсу{' '}
+            <span className={styles.countMeta}>({selectedUuids.length} / 50)</span>
           </span>
           {students.length > 0 && (
             <button
@@ -145,7 +146,7 @@ function CreateCourseForm({
         {students.length > 5 && (
           <input
             type="text"
-            placeholder="Пошук учня..."
+            placeholder="Пошук учня"
             aria-label="Пошук учня"
             className={`${styles.formInput} ${styles.searchInput}`}
             value={search}
@@ -252,6 +253,7 @@ export function CreateCourseModal({
             type="submit"
             form={formId}
             variant="primary"
+            className={styles.primaryBtn}
             disabled={isLoading || isCourseLimitReached}
           >
             {isLoading ? 'Створення...' : 'Створити курс'}

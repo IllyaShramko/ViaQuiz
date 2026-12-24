@@ -5,12 +5,13 @@ import {
   useGetClassroomQuery,
   usePerformancePeriodFilter,
   ResetPasswordModal,
+  ArrowLeftLineIcon,
+  CheckLineIcon,
+  CopyLineIcon,
+  LockLineIcon,
 } from '../../../modules/classes';
 import { StudentAnalyticsView } from '../../../modules/students';
 import {
-  CheckIcon,
-  CopyIcon,
-  LockIcon,
   copyToClipboard,
   getUserInitials,
   useTeacherHeader,
@@ -76,7 +77,7 @@ export function StudentDetailsPage() {
   if (isLoading && !data) {
     return (
       <div className={styles.container}>
-        <div className={styles.loadingState}>Завантаження аналітики учня...</div>
+        <div className={styles.loadingState}>Завантаження аналітики учня</div>
       </div>
     );
   }
@@ -84,14 +85,15 @@ export function StudentDetailsPage() {
   if ((isError || !data) && !isLoading) {
     return (
       <div className={styles.container}>
-        <div className={styles.errorBanner}>
-          <span>Не вдалося завантажити дані учня.</span>
+        <div className={styles.errorBanner} role="alert">
+          <span>Не вдалося завантажити дані учня</span>
           <button
             type="button"
             onClick={() => navigate(classUuid ? `/classes/${classUuid}` : '/classes')}
             className={styles.backLinkBtn}
           >
-            Повернутися до класу
+            <ArrowLeftLineIcon size={16} />
+            <span>Повернутися до класу</span>
           </button>
         </div>
       </div>
@@ -116,15 +118,15 @@ export function StudentDetailsPage() {
             <span className={styles.classroomLabel}>{student.classroomName}</span>
             <button
               type="button"
-              className={styles.copyLoginBtn}
+              className={`${styles.copyLoginBtn} ${copiedLogin ? styles.isCopied : ''}`}
               onClick={() => handleCopyLogin(student.login)}
               title={copiedLogin ? 'Скопійовано' : 'Копіювати логін'}
             >
               <span>{student.login}</span>
               {copiedLogin ? (
-                <CheckIcon size={13} className={styles.copyIconSuccess} aria-hidden="true" />
+                <CheckLineIcon size={16} className={styles.copyIconSuccess} />
               ) : (
-                <CopyIcon size={13} aria-hidden="true" />
+                <CopyLineIcon size={16} className={styles.copyIconDefault} />
               )}
             </button>
           </div>
@@ -134,7 +136,7 @@ export function StudentDetailsPage() {
             className={styles.resetPasswordBtn}
             onClick={() => setIsResetModalOpen(true)}
           >
-            <LockIcon size={14} aria-hidden="true" />
+            <LockLineIcon size={16} className={styles.btnIcon} />
             <span>Скинути пароль</span>
           </button>
         </section>

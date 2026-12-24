@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useUnenrollStudentFromCourseMutation } from '../../../api/classesApi';
+import { SearchInput, copyToClipboard } from '../../../../../shared';
 import {
-  BinIcon,
-  CheckIcon,
-  CopyIcon,
-  PlusIcon,
-  SearchInput,
-  copyToClipboard,
-} from '../../../../../shared';
+  BarChartLineIcon,
+  CheckLineIcon,
+  CopyLineIcon,
+  MoreHorizontalLineIcon,
+  PlusLineIcon,
+  TrashLineIcon,
+} from '../../classesIcons';
 import type { CourseStudentsTabProps } from './CourseStudentsTab.types';
 import styles from './CourseStudentsTab.module.css';
 
@@ -100,15 +101,15 @@ export function CourseStudentsTab({
           <p className={styles.emptyTitle}>На курсі ще немає учнів</p>
           <p className={styles.emptySubtitle}>
             {className
-              ? `Зарахуйте учнів з класу «${className}», щоб вони бачили тести цього курсу.`
-              : 'Зарахуйте учнів зі списку класу на цей курс.'}
+              ? `Зарахуйте учнів з класу «${className}», щоб вони бачили тести цього курсу`
+              : 'Зарахуйте учнів зі списку класу на цей курс'}
           </p>
           <button
             type="button"
             className={styles.emptyAction}
             onClick={onOpenEnrollModal}
           >
-            <PlusIcon size={15} />
+            <PlusLineIcon size={16} />
             <span>Зарахувати учнів</span>
           </button>
         </div>
@@ -122,8 +123,8 @@ export function CourseStudentsTab({
         <SearchInput
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder="Пошук за ім'ям або логіном..."
-          maxWidth={300}
+          placeholder="Пошук учня"
+          maxWidth={320}
         />
         <span className={styles.capacityText}>
           {searchQuery.trim()
@@ -137,7 +138,7 @@ export function CourseStudentsTab({
           <div className={styles.emptyState}>
             <p className={styles.emptyTitle}>Учнів не знайдено</p>
             <p className={styles.emptySubtitle}>
-              За запитом «{searchQuery.trim()}» збігів немає.
+              За запитом «{searchQuery.trim()}» збігів немає
             </p>
             <button
               type="button"
@@ -185,11 +186,11 @@ export function CourseStudentsTab({
                         type="button"
                         className={`${styles.loginCopyBtn} ${isCopied ? styles.isCopied : ''}`}
                         onClick={() => handleCopyLogin(student.uuid, student.login)}
-                        title={isCopied ? 'Скопійовано' : 'Натисніть, щоб скопіювати логін'}
+                        title={isCopied ? 'Скопійовано' : 'Копіювати логін'}
                       >
                         <span>{student.login}</span>
                         <span className={styles.copyIcon}>
-                          {isCopied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+                          {isCopied ? <CheckLineIcon size={16} /> : <CopyLineIcon size={16} />}
                         </span>
                       </button>
                     </td>
@@ -221,17 +222,7 @@ export function CourseStudentsTab({
                             )
                           }
                         >
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            aria-hidden="true"
-                          >
-                            <circle cx="5" cy="12" r="1.75" />
-                            <circle cx="12" cy="12" r="1.75" />
-                            <circle cx="19" cy="12" r="1.75" />
-                          </svg>
+                          <MoreHorizontalLineIcon size={16} />
                         </button>
 
                         {isMenuOpen && (
@@ -242,21 +233,7 @@ export function CourseStudentsTab({
                               role="menuitem"
                               onClick={() => setOpenMenuUuid(null)}
                             >
-                              <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <line x1="18" y1="20" x2="18" y2="10" />
-                                <line x1="12" y1="20" x2="12" y2="4" />
-                                <line x1="6" y1="20" x2="6" y2="14" />
-                              </svg>
+                              <BarChartLineIcon size={16} className={styles.menuIcon} />
                               <span>Аналітика</span>
                             </Link>
 
@@ -272,7 +249,7 @@ export function CourseStudentsTab({
                                 handleUnenroll(student.uuid, fullName);
                               }}
                             >
-                              <BinIcon size={14} />
+                              <TrashLineIcon size={16} />
                               <span>Відрахувати з курсу</span>
                             </button>
                           </div>

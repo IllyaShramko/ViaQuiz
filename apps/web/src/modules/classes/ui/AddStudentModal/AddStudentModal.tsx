@@ -3,14 +3,18 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Button,
-  CheckIcon,
-  CopyIcon,
   Modal,
   copyToClipboard,
   generateSimplePassword,
   generateStudentLogin,
 } from '../../../../shared';
 import { useAddStudentMutation } from '../../api/classesApi';
+import {
+  CheckLineIcon,
+  CopyLineIcon,
+  PlusLineIcon,
+  RefreshLineIcon,
+} from '../classesIcons';
 import {
   addStudentSchema,
   type AddStudentFormData,
@@ -25,37 +29,37 @@ function AddStudentSuccess({ credentials, copied, onCopy }: AddStudentSuccessPro
   return (
     <div className={styles.successBox}>
       <h4 className={styles.successTitle}>
-        <CheckIcon size={18} aria-hidden="true" />
-        Обліковий запис створено!
+        <CheckLineIcon size={16} />
+        <span>Обліковий запис створено</span>
       </h4>
       <p className={styles.successSubtitle}>
-        Передайте ці облікові дані учню для входу в систему:
+        Передайте ці облікові дані учню для входу в систему
       </p>
 
       <div className={styles.credentialsCard}>
         <div className={styles.credentialItem}>
-          <span className={styles.credentialLabel}>Учень:</span>
-          <span className={styles.credentialVal}>
+          <span className={styles.credentialLabel}>Учень</span>
+          <span className={styles.credentialName}>
             {credentials.firstName} {credentials.lastName}
           </span>
         </div>
         <div className={styles.credentialItem}>
-          <span className={styles.credentialLabel}>Логін:</span>
+          <span className={styles.credentialLabel}>Логін</span>
           <span className={styles.credentialVal}>{credentials.login}</span>
         </div>
         <div className={styles.credentialItem}>
-          <span className={styles.credentialLabel}>Пароль:</span>
+          <span className={styles.credentialLabel}>Пароль</span>
           <span className={styles.credentialVal}>{credentials.password}</span>
         </div>
       </div>
 
       <Button variant="secondary" fullWidth onClick={() => void onCopy()}>
         {copied ? (
-          <CheckIcon size={16} aria-hidden="true" />
+          <CheckLineIcon size={16} />
         ) : (
-          <CopyIcon size={16} aria-hidden="true" />
+          <CopyLineIcon size={16} />
         )}
-        {copied ? 'Скопійовано в буфер!' : 'Скопіювати дані для входу'}
+        <span>{copied ? 'Скопійовано' : 'Скопіювати дані для входу'}</span>
       </Button>
     </div>
   );
@@ -166,7 +170,7 @@ function AddStudentForm({
 
       <div className={styles.formGroup}>
         <label className={styles.formLabel} htmlFor={loginId}>
-          Логін (автоматично транслітерується)
+          Логін (транслітерується автоматично)
         </label>
         <div className={styles.inputWrapper}>
           <input
@@ -174,7 +178,7 @@ function AddStudentForm({
             type="text"
             placeholder="Генерується автоматично"
             disabled={isLoading}
-            className={`${styles.formInput} ${errors.login ? styles.inputError : ''}`}
+            className={`${styles.formInput} ${styles.monoInput} ${errors.login ? styles.inputError : ''}`}
             aria-invalid={Boolean(errors.login)}
             aria-describedby={errors.login ? loginErrorId : undefined}
             {...register('login', {
@@ -188,7 +192,7 @@ function AddStudentForm({
           </p>
         )}
         <span className={styles.hintText}>
-          Можна змінити вручну (на кінець додадуться 3 цифри для унікальності)
+          Можна змінити вручну (у кінець додадуться 3 цифри для унікальності)
         </span>
       </div>
 
@@ -201,7 +205,7 @@ function AddStudentForm({
             id={passwordId}
             type="text"
             disabled={isLoading}
-            className={`${styles.formInput} ${styles.formInputWithAction} ${
+            className={`${styles.formInput} ${styles.monoInput} ${styles.formInputWithAction} ${
               errors.password ? styles.inputError : ''
             }`}
             aria-invalid={Boolean(errors.password)}
@@ -216,17 +220,7 @@ function AddStudentForm({
             title="Згенерувати інший пароль"
             aria-label="Згенерувати інший пароль"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-            </svg>
+            <RefreshLineIcon size={16} />
           </button>
         </div>
         {errors.password && (
@@ -331,15 +325,20 @@ export function AddStudentModal({ classUuid, isOpen, onClose }: AddStudentModalP
       onClose={onClose}
       onAfterClose={handleAfterClose}
       size="md"
-      title={createdCredentials ? 'Учня успішно додано' : 'Додати нового учня'}
+      title={createdCredentials ? 'Учня додано' : 'Додати нового учня'}
       isBusy={isLoading}
       footer={
         createdCredentials ? (
           <>
             <Button variant="secondary" onClick={handleAddAnother}>
-              + Додати ще одного
+              <PlusLineIcon size={16} />
+              <span>Додати ще одного</span>
             </Button>
-            <Button variant="primary" onClick={onClose}>
+            <Button
+              variant="primary"
+              className={styles.primaryBtn}
+              onClick={onClose}
+            >
               Готово
             </Button>
           </>
@@ -348,7 +347,13 @@ export function AddStudentModal({ classUuid, isOpen, onClose }: AddStudentModalP
             <Button variant="secondary" onClick={onClose} disabled={isLoading}>
               Скасувати
             </Button>
-            <Button type="submit" form={formId} variant="primary" disabled={isLoading}>
+            <Button
+              type="submit"
+              form={formId}
+              variant="primary"
+              className={styles.primaryBtn}
+              disabled={isLoading}
+            >
               {isLoading ? 'Створення...' : 'Створити учня'}
             </Button>
           </>

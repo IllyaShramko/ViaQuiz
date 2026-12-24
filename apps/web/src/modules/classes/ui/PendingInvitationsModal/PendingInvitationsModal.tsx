@@ -32,7 +32,7 @@ export function PendingInvitationsModal({
         navigate(`/classes/${res.course.classUuid}/courses/${res.course.uuid}`);
       }
     } catch {
-      // Ignored
+      // Handled by RTK Query mutation state
     } finally {
       setProcessingToken(null);
     }
@@ -46,7 +46,7 @@ export function PendingInvitationsModal({
         onClose();
       }
     } catch {
-      // Ignored
+      // Handled by RTK Query mutation state
     } finally {
       setProcessingToken(null);
     }
@@ -62,7 +62,7 @@ export function PendingInvitationsModal({
       bodyClassName={styles.list}
     >
       {isLoading ? (
-        <div className={styles.emptyState}>Завантаження запрошень...</div>
+        <div className={styles.emptyState}>Завантаження запрошень</div>
       ) : invitations.length === 0 ? (
         <div className={styles.emptyState}>У вас немає активних запрошень</div>
       ) : (
@@ -85,7 +85,7 @@ export function PendingInvitationsModal({
               </div>
 
               <p className={styles.inviterInfo}>
-                Куратор <strong>{inviterName}</strong> запрошує вас очолити цей курс.
+                Куратор <strong>{inviterName}</strong> запрошує вас очолити цей курс
               </p>
 
               <div className={styles.actions}>
@@ -100,6 +100,7 @@ export function PendingInvitationsModal({
                 <Button
                   size="sm"
                   variant="primary"
+                  className={styles.primaryBtn}
                   disabled={isBusy}
                   onClick={() => void handleAccept(inv.token)}
                 >

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRightIcon, pluralizeUk } from '../../../../shared';
+import { pluralizeUk } from '../../../../shared';
+import { ArrowRightLineIcon } from '../classesIcons';
 import type { AssignedCourseCardProps } from './AssignedCourseCard.types';
 import styles from './AssignedCourseCard.module.css';
 
@@ -36,7 +37,7 @@ export function AssignedCourseCard({
             <span className={styles.metaStrong}>{course._count.students}</span>{' '}
             {studentsWord}
           </span>
-          <span className={styles.metaDot}>·</span>
+          <span className={styles.metaDot} aria-hidden="true">·</span>
           <span>
             <span className={styles.metaStrong}>{course._count.rooms}</span>{' '}
             {roomsWord}
@@ -55,7 +56,7 @@ export function AssignedCourseCard({
           className={styles.viewLink}
         >
           <span>Відкрити курс</span>
-          <ArrowRightIcon size={14} className={styles.viewLinkArrow} />
+          <ArrowRightLineIcon size={16} className={styles.viewLinkArrow} />
         </Link>
 
         <button

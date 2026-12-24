@@ -6,27 +6,27 @@
 
 .message {
   margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--color-text-secondary, #9090a8);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary, #a1a1a6);
 }
 
 .message strong {
-  color: var(--color-text-primary, #f0f0f5);
-  font-weight: 600;
+  color: var(--color-text-primary, #ededed);
+  font-weight: 500;
 }
 
 .warningBox {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 12px;
+  padding: 12px;
   border-radius: 8px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.22);
-  color: #fcd34d;
-  font-size: 0.8125rem;
-  line-height: 1.45;
+  background-color: rgba(229, 169, 60, 0.06);
+  border: 1px solid rgba(229, 169, 60, 0.24);
+  color: #e5a93c;
+  font-size: 13px;
+  line-height: 20px;
 }
 
 .warningIcon {
@@ -36,11 +36,11 @@
 
 .error {
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px;
   border-radius: 8px;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.24);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: #fca5a5;
+  background-color: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(229, 72, 77, 0.32);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-primary, #ededed);
 }

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRightIcon, pluralizeUk } from '../../../../shared';
+import { pluralizeUk } from '../../../../shared';
+import { ArrowRightLineIcon } from '../classesIcons';
 import type { PerformanceOverviewProps } from './PerformanceOverview.types';
 import styles from './PerformanceOverview.module.css';
 
@@ -16,7 +17,7 @@ export function PerformanceOverview({
   isLoading,
   isFetching,
   isError,
-  emptyStudentsText = 'Додайте учнів, щоб відстежувати зведену активність.',
+  emptyStudentsText = 'Додайте учнів, щоб бачити зведену активність',
   preset,
   customFrom,
   customTo,
@@ -127,10 +128,10 @@ export function PerformanceOverview({
       </div>
 
       {isLoading ? (
-        <div className={styles.stateCard}>Завантаження статистики...</div>
+        <div className={styles.stateCard}>Завантаження статистики</div>
       ) : isError || !summary ? (
-        <div className={styles.stateCard}>
-          Не вдалося завантажити статистику успішності.
+        <div className={styles.errorBanner} role="alert">
+          Не вдалося завантажити статистику успішності
         </div>
       ) : (
         <div className={`${styles.content} ${isFetching ? styles.isFetching : ''}`}>
@@ -168,7 +169,7 @@ export function PerformanceOverview({
             <div className={styles.listHeader}>
               <h3 className={styles.listTitle}>Активність учнів</h3>
               <span className={styles.listHint}>
-                Натисніть на учня для детальної аналітики
+                Оберіть учня для детальної аналітики
               </span>
             </div>
 
@@ -178,7 +179,7 @@ export function PerformanceOverview({
               students.map((student, index) => {
                 const ratio =
                   maxTests > 0
-                    ? Math.round((student.passedTests / maxTests) * 100)
+                    ? Math.min(1, Math.max(0, student.passedTests / maxTests))
                     : 0;
                 const testsWord = pluralizeUk(student.passedTests, [
                   'тест',
@@ -208,13 +209,13 @@ export function PerformanceOverview({
                       <div className={styles.barTrack} aria-hidden="true">
                         <div
                           className={styles.barFill}
-                          style={{ width: `${ratio}%` }}
+                          style={{ transform: `scaleX(${ratio})` }}
                         />
                       </div>
                       <span className={styles.testsCount}>
                         {student.passedTests} {testsWord}
                       </span>
-                      <ArrowRightIcon size={15} className={styles.rowArrow} />
+                      <ArrowRightLineIcon size={16} className={styles.rowArrow} />
                     </div>
                   </Link>
                 );

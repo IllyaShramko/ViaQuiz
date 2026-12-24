@@ -1,4 +1,4 @@
-import { PlusIcon } from '../../../../../shared';
+import { PlusLineIcon } from '../../classesIcons';
 import type { CourseTabsProps } from './CourseTabs.types';
 import styles from './CourseTabs.module.css';
 
@@ -20,7 +20,7 @@ export function CourseTabs({
           onClick={() => onTabChange('students')}
         >
           <span>Учні</span>
-          <span className={styles.countBadge}>{studentsCount}</span>
+          <span className={styles.countMeta}>{studentsCount}</span>
         </button>
 
         <button
@@ -52,7 +52,7 @@ export function CourseTabs({
             onClick={onOpenEnrollModal}
             disabled={studentsCount >= maxStudents}
           >
-            <PlusIcon size={15} />
+            <PlusLineIcon size={16} />
             <span>Зарахувати учнів</span>
           </button>
         )}

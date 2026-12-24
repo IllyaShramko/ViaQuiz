@@ -6,7 +6,7 @@ export function CourseHeader({ name, studentsCount, maxStudents = 50 }: CourseHe
     <div className={styles.header}>
       <h1 className={styles.titleRow}>
         <span>{name}</span>
-        <span className={styles.capacityBadge}>
+        <span className={styles.capacityMeta}>
           {studentsCount} / {maxStudents} учнів
         </span>
       </h1>

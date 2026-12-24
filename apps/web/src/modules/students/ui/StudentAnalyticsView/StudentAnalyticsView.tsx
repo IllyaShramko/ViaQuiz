@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  ArrowRightLineIcon,
   StudentGradeDistributionChart,
   StudentProgressChart,
 } from '../../../classes';
-import { ArrowRightIcon, pluralizeUk } from '../../../../shared';
+import { pluralizeUk } from '../../../../shared';
 import type { StudentAnalyticsViewProps } from './StudentAnalyticsView.types';
 import styles from './StudentAnalyticsView.module.css';
 
@@ -211,10 +212,10 @@ export function StudentAnalyticsView({
       </div>
 
       {isLoading ? (
-        <div className={styles.stateCard}>Завантаження аналітики успішності...</div>
+        <div className={styles.stateCard}>Завантаження аналітики успішності</div>
       ) : isError || !data || !stats || !charts ? (
-        <div className={styles.errorBanner}>
-          Не вдалося завантажити аналітику успішності. Спробуйте оновити сторінку.
+        <div className={styles.errorBanner} role="alert">
+          Не вдалося завантажити аналітику успішності — спробуйте оновити сторінку
         </div>
       ) : (
         <div className={`${styles.content} ${isFetching ? styles.isFetching : ''}`}>
@@ -236,8 +237,8 @@ export function StudentAnalyticsView({
               </div>
               <span className={styles.metricSub}>
                 {stats.gradeTrend !== null
-                  ? 'динаміка відносно попередніх'
-                  : 'за 12-бальною шкалою'}
+                  ? 'відносно попередніх тестів'
+                  : '12-бальна шкала'}
               </span>
             </div>
 
@@ -264,7 +265,7 @@ export function StudentAnalyticsView({
             </div>
           </section>
 
-          {/* Charts */}
+          {/* Asymmetric 2/3 + 1/3 Charts Grid */}
           <section className={styles.chartsGrid} aria-label="Графіки успішності">
             <StudentProgressChart
               categories={charts.progress.categories}
@@ -293,7 +294,7 @@ export function StudentAnalyticsView({
                   <span className={styles.cardCount}>{courseBreakdown.length}</span>
                 </div>
                 <span className={styles.cardHint}>
-                  Натисніть на курс для фільтрації
+                  Оберіть курс для фільтрації
                 </span>
               </div>
 
@@ -301,7 +302,7 @@ export function StudentAnalyticsView({
                 {courseBreakdown.map((item) => {
                   const filterKey = item.courseUuid ?? 'none';
                   const isSelected = selectedCourseUuid === filterKey;
-                  const ratio = Math.round((item.averageGrade / 12) * 100);
+                  const ratio = Math.min(1, Math.max(0, item.averageGrade / 12));
                   const testsWord = pluralizeUk(item.testsCount, [
                     'тест',
                     'тести',
@@ -329,7 +330,7 @@ export function StudentAnalyticsView({
                         <div className={styles.barTrack} aria-hidden="true">
                           <div
                             className={styles.barFill}
-                            style={{ width: `${ratio}%` }}
+                            style={{ transform: `scaleX(${ratio})` }}
                           />
                         </div>
                         <span className={styles.courseGrade}>
@@ -354,13 +355,13 @@ export function StudentAnalyticsView({
                 <span className={styles.cardCount}>{history.length}</span>
               </div>
               <span className={styles.cardHint}>
-                Натисніть на тест для детального звіту
+                Оберіть тест для детального звіту
               </span>
             </div>
 
             {history.length === 0 ? (
               <div className={styles.emptyHistory}>
-                За обраними фільтрами тестувань не знайдено.
+                За обраними фільтрами тестувань не знайдено
               </div>
             ) : (
               <div className={styles.tableScroll}>
@@ -397,7 +398,7 @@ export function StudentAnalyticsView({
                               {item.quizTitle}
                             </Link>
                           </td>
-                          <td>{item.courseName}</td>
+                          <td className={styles.courseCell}>{item.courseName}</td>
                           <td className={styles.dateCell}>
                             {item.date}, {item.joinTime}
                           </td>
@@ -415,7 +416,7 @@ export function StudentAnalyticsView({
                             </span>
                           </td>
                           <td className={styles.arrowCell}>
-                            <ArrowRightIcon size={15} aria-hidden="true" />
+                            <ArrowRightLineIcon size={16} />
                           </td>
                         </tr>
                       );
