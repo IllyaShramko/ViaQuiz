@@ -146,7 +146,7 @@ export const classesApi = baseApi.injectEndpoints({
       ],
     }),
 
-    getStudentAnalytics: builder.query<
+    getClassroomStudentAnalytics: builder.query<
       StudentAnalyticsDto,
       { classUuid: string; studentUuid: string; from?: string; to?: string; courseUuid?: string }
     >({
@@ -361,7 +361,7 @@ export const {
   useAddStudentMutation,
   useResetStudentPasswordMutation,
   useDeleteStudentMutation,
-  useGetStudentAnalyticsQuery,
+  useGetClassroomStudentAnalyticsQuery,
   useGetCourseQuery,
   useGetCoursePerformanceQuery,
   useCreateCourseMutation,

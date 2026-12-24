@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate } from "../../middlewares/authMiddleware";
+import { authenticate, authorizeRoles } from "../../middlewares/authMiddleware";
 import { validateBody } from "../../middlewares/validateMiddleware";
 import { ClassroomController } from "./classroom.controller";
 import {
@@ -21,7 +21,7 @@ classroomRouter.get(
 );
 
 // Apply auth to all subsequent classroom routes (Teacher access)
-classroomRouter.use(authenticate);
+classroomRouter.use(authenticate, authorizeRoles("TEACHER", "ADMIN"));
 
 // Global teacher invitations routes
 classroomRouter.get(

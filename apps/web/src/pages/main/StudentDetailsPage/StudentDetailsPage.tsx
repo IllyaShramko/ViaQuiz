@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  useGetStudentAnalyticsQuery,
+  useGetClassroomStudentAnalyticsQuery,
   useGetClassroomQuery,
   usePerformancePeriodFilter,
   ResetPasswordModal,
@@ -36,7 +36,7 @@ export function StudentDetailsPage() {
     };
   }, []);
 
-  const { data, isLoading, isFetching, isError } = useGetStudentAnalyticsQuery(
+  const { data, isLoading, isFetching, isError } = useGetClassroomStudentAnalyticsQuery(
     {
       classUuid: classUuid || '',
       studentUuid: studentUuid || '',
