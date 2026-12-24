@@ -1,0 +1,44 @@
+@keyframes reviewTabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  animation: reviewTabFadeIn 0.3s ease forwards;
+}
+
+.emptyText {
+  color: var(--color-text-secondary, #9090a8);
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 1rem 0;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  max-height: calc(100dvh - 260px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  align-content: flex-start;
+  padding: 4px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    max-height: none;
+    overflow-y: visible;
+  }
+}

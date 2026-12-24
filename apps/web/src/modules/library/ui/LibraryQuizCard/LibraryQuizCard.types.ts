@@ -1,12 +1,12 @@
-import type { MouseEvent } from 'react';
-import type { QuizDetail, PublicQuizSummary } from '../../models';
+import type { LibraryQuizItem, LibrarySortBy } from '../../models';
 
 export interface LibraryQuizCardProps {
-  quiz: QuizDetail | PublicQuizSummary;
+  quiz: LibraryQuizItem;
   isLikedTab?: boolean;
-  index?: number;
+  sortBy?: LibrarySortBy;
+  isDeleting?: boolean;
   onClick: (uuid: string) => void;
   onEdit?: (uuid: string) => void;
-  onDelete?: (e: MouseEvent, id: number) => void;
-  onUnlike?: (e: MouseEvent, uuid: string) => void;
+  onRequestDelete?: (quiz: LibraryQuizItem) => void;
+  onUnlike?: (uuid: string) => void;
 }

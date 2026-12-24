@@ -1,6 +1,12 @@
 export type {
 	User,
 	CreateUserDto,
+	UpdateProfileDto,
+	SendEmailChangeCodeDto,
+	ChangeEmailDto,
+	SendPasswordChangeCodeDto,
+	ChangePasswordDto,
+	ChangePasswordResponseDto,
 	TeacherProfileStatsDto,
 	PublicUserDto,
 	PublicUserStatsDto,
@@ -42,12 +48,18 @@ export type {
 	AssignedCourseSummaryDto,
 	CourseDto,
 	ClassroomDto,
+	GradeLevelKey,
+	StudentGradeLevelDto,
+	StudentCourseBreakdownDto,
+	StudentAnalyticsHistoryItemDto,
 	StudentAnalyticsDto,
 	StudentDashboardDto,
 	VerifyInvitationResponseDto,
 	ClassmateSummaryDto,
 	StudentClassroomDetailsDto,
 	ClassmateProfileDto,
+	ClassroomPerformanceStudentDto,
+	ClassroomPerformanceDto,
 } from "./classroom";
 export { CLASSROOM_LIMITS } from "./classroom";
 

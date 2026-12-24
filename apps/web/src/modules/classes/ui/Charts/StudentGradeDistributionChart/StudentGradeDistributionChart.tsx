@@ -1,171 +1,185 @@
 import Chart from 'react-apexcharts';
 import type { ApexOptions } from 'apexcharts';
+import type { GradeLevelKey } from '@viaquiz/shared-types';
+import { pluralizeUk } from '../../../../../shared';
+import { BarChartLineIcon } from '../../classesIcons';
 import type { StudentGradeDistributionChartProps } from './StudentGradeDistributionChart.types';
 import styles from './StudentGradeDistributionChart.module.css';
 
-export const StudentGradeDistributionChart: React.FC<StudentGradeDistributionChartProps> = ({
-  labels,
-  series,
-  title = 'Розподіл оцінок',
-}) => {
-  if (!labels || labels.length === 0 || !series || series.length === 0 || series.every((s) => s === 0)) {
+const LEVEL_COLORS: Record<GradeLevelKey, string> = {
+  high: '#4cc38a',
+  sufficient: '#863bff',
+  medium: '#e5a93c',
+  initial: '#e5484d',
+};
+
+const FALLBACK_PALETTE = ['#4cc38a', '#863bff', '#e5a93c', '#e5484d', '#60a5fa'];
+
+export function StudentGradeDistributionChart({
+  levels,
+  labels = [],
+  series = [],
+  title = 'Розподіл за рівнями',
+}: StudentGradeDistributionChartProps) {
+  const hasLevels = Boolean(levels && levels.length > 0);
+  const totalFromLevels = levels
+    ? levels.reduce((sum, level) => sum + level.count, 0)
+    : 0;
+
+  const isEmpty = hasLevels
+    ? totalFromLevels === 0
+    : !labels || labels.length === 0 || !series || series.length === 0 || series.every((s) => s === 0);
+
+  if (isEmpty) {
     return (
-      <div className={styles['chart-card']}>
-        <div className={styles['chart-header']}>
-          <h3 className={styles['chart-title']}>{title}</h3>
+      <div className={styles.chartCard}>
+        <div className={styles.chartHeader}>
+          <div>
+            <h3 className={styles.chartTitle}>{title}</h3>
+            <span className={styles.chartSubtitle}>12-бальна шкала</span>
+          </div>
         </div>
-        <div className={styles['empty-chart']}>
-          <svg className={styles['empty-icon']} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
-          </svg>
+        <div className={styles.emptyChart}>
+          <div className={styles.emptyIconChip}>
+            <BarChartLineIcon size={24} className={styles.emptyIcon} />
+          </div>
           <p>Немає даних про оцінки для розподілу</p>
         </div>
       </div>
     );
   }
 
-  // Generate pleasant vibrant colors for grades
-  const colorPalette = [
-    '#38bdf8', // light blue
-    '#22c55e', // emerald green
-    '#f59e0b', // amber
-    '#863bff', // purple
-    '#ec4899', // pink
-    '#6366f1', // indigo
-    '#14b8a6', // teal
-    '#f97316', // orange
-    '#a855f7', // violet
-    '#06b6d4', // cyan
-  ];
+  if (hasLevels && levels) {
+    const activeLevels = levels.filter((level) => level.count > 0);
+    const totalWord = pluralizeUk(totalFromLevels, ['тест', 'тести', 'тестів']);
 
-  const options: ApexOptions = {
+    return (
+      <div className={styles.chartCard}>
+        <div className={styles.chartHeader}>
+          <div>
+            <h3 className={styles.chartTitle}>{title}</h3>
+            <span className={styles.chartSubtitle}>12-бальна шкала</span>
+          </div>
+          <span className={styles.totalMeta}>
+            {totalFromLevels} {totalWord}
+          </span>
+        </div>
+
+        <div className={styles.breakdownBody}>
+          {/* Single stacked share bar showing level proportions */}
+          <div
+            className={styles.stackedBar}
+            role="img"
+            aria-label={`Розподіл ${totalFromLevels} ${totalWord} за рівнями`}
+          >
+            {activeLevels.map((level) => (
+              <div
+                key={level.key}
+                className={styles.stackedSegment}
+                style={{
+                  flexGrow: level.count,
+                  backgroundColor: LEVEL_COLORS[level.key],
+                }}
+                title={`${level.label} (${level.range}): ${level.count} (${level.percentage}%)`}
+              />
+            ))}
+          </div>
+
+          <div className={styles.levelsList}>
+            {levels.map((level) => {
+              const color = LEVEL_COLORS[level.key];
+              const isZero = level.count === 0;
+              const ratio = Math.min(1, Math.max(0, level.percentage / 100));
+
+              return (
+                <div key={level.key} className={styles.levelRow}>
+                  <div className={styles.levelTop}>
+                    <div className={styles.levelMeta}>
+                      <span
+                        className={styles.levelDot}
+                        style={{ backgroundColor: color }}
+                        aria-hidden="true"
+                      />
+                      <span className={styles.levelLabel}>{level.label}</span>
+                      <span className={styles.levelRange}>{level.range}</span>
+                    </div>
+
+                    <div className={styles.levelStats}>
+                      <span
+                        className={`${styles.levelCount} ${isZero ? styles.levelCountMuted : ''}`}
+                      >
+                        {level.count}
+                      </span>
+                      <span className={styles.levelPct}>{level.percentage}%</span>
+                    </div>
+                  </div>
+
+                  <div className={styles.levelTrack} aria-hidden="true">
+                    <div
+                      className={styles.levelFill}
+                      style={{
+                        transform: `scaleX(${ratio})`,
+                        backgroundColor: color,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Fallback donut chart for legacy callers passing raw labels/series
+  const fallbackOptions: ApexOptions = {
     chart: {
       type: 'donut',
-      height: 290,
+      height: 260,
       width: '100%',
       background: 'transparent',
-      redrawOnParentResize: true,
-      redrawOnWindowResize: true,
-      animations: {
-        enabled: true,
-        speed: 600,
-      },
     },
-    colors: colorPalette.slice(0, labels.length),
+    colors: FALLBACK_PALETTE.slice(0, labels.length),
     labels,
     stroke: {
-      colors: ['#1a1a26'],
+      colors: ['#19191b'],
       width: 2,
-    },
-    plotOptions: {
-      pie: {
-        customScale: 0.9,
-        donut: {
-          size: '65%',
-          background: 'transparent',
-          labels: {
-            show: true,
-            name: {
-              show: true,
-              fontSize: '14px',
-              fontFamily: 'inherit',
-              fontWeight: 600,
-              color: '#9090a8',
-              offsetY: -6,
-            },
-            value: {
-              show: true,
-              fontSize: '24px',
-              fontFamily: 'inherit',
-              fontWeight: '800',
-              color: '#f0f0f5',
-              offsetY: 6,
-              formatter: (val) => `${val} тест.`,
-            },
-            total: {
-              show: true,
-              label: 'Всього тестів',
-              color: '#9090a8',
-              fontFamily: 'inherit',
-              fontSize: '13px',
-              fontWeight: 600,
-              formatter: (w) => {
-                const total = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
-                return `${total}`;
-              },
-            },
-          },
-        },
-      },
     },
     dataLabels: {
       enabled: false,
     },
     legend: {
-      position: 'right',
-      horizontalAlign: 'center',
-      fontSize: '14px',
-      fontFamily: 'inherit',
-      fontWeight: 500,
+      position: 'bottom',
+      fontSize: '12px',
+      fontFamily: "'JetBrains Mono', ui-monospace, monospace",
       labels: {
-        colors: '#f0f0f5',
-      },
-      markers: {
-        size: 8,
-      },
-      itemMargin: {
-        horizontal: 8,
-        vertical: 8,
-      },
-    },
-    tooltip: {
-      theme: 'dark',
-      y: {
-        formatter: (val) => `${val} раз(ів)`,
+        colors: '#a1a1a6',
       },
     },
     theme: {
       mode: 'dark',
     },
-    responsive: [
-      {
-        breakpoint: 768,
-        options: {
-          chart: {
-            height: 280,
-          },
-          plotOptions: {
-            pie: {
-              customScale: 0.9,
-            },
-          },
-          legend: {
-            position: 'bottom',
-          },
-        },
-      },
-    ],
   };
 
   return (
-    <div className={styles['chart-card']}>
-      <div className={styles['chart-header']}>
+    <div className={styles.chartCard}>
+      <div className={styles.chartHeader}>
         <div>
-          <h3 className={styles['chart-title']}>{title}</h3>
-          <span className={styles['chart-subtitle']}>Співвідношення отриманих балів</span>
+          <h3 className={styles.chartTitle}>{title}</h3>
+          <span className={styles.chartSubtitle}>Співвідношення отриманих балів</span>
         </div>
       </div>
-      <div className={styles['chart-body']}>
+      <div className={styles.chartBody}>
         <Chart
-          className={styles['chart-inner']}
-          options={options}
+          className={styles.chartInner}
+          options={fallbackOptions}
           series={series}
           type="donut"
-          height={290}
+          height={260}
           width="100%"
         />
       </div>
     </div>
   );
-};
+}

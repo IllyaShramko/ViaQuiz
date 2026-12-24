@@ -1,0 +1,44 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-text-secondary, #a1a1a6);
+}
+
+.message strong {
+  color: var(--color-text-primary, #ededed);
+  font-weight: 500;
+}
+
+.warningBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(229, 72, 77, 0.28);
+  color: var(--color-text-primary, #ededed);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.warningBox svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #e5484d;
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: #e5484d;
+}

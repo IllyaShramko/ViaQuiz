@@ -1,11 +1,13 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout, TeacherLayout, StudentLayout, ProtectedRoute, PublicRoute } from '../../shared';
+import { AuthLayout } from '../../modules/auth';
 import {
   HomePage,
   LoginPage,
   RegisterPage,
   TeacherMainPage,
   ProfilePage,
+  SettingsPage,
   QuizDetailsPage,
   QuizEditorPage,
   QuizDraftsPage,
@@ -41,8 +43,13 @@ export const router = createBrowserRouter([
           { path: '/', element: <HomePage /> },
         ],
       },
-      { path: '/login', element: <LoginPage /> },
-      { path: '/register', element: <RegisterPage /> },
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: '/login', element: <LoginPage /> },
+          { path: '/register', element: <RegisterPage /> },
+        ],
+      },
     ],
   },
   // Game session routes (Player & Guest join)
@@ -65,6 +72,7 @@ export const router = createBrowserRouter([
           { path: '/classes/:classUuid/students/:studentUuid', element: <StudentDetailsPage /> },
           { path: '/library', element: <LibraryPage /> },
           { path: '/profile', element: <ProfilePage /> },
+          { path: '/settings', element: <SettingsPage /> },
           { path: '/quiz/:uuid', element: <QuizDetailsPage /> },
           { path: '/users/:uuid', element: <PublicUserProfilePage /> },
           { path: '/dashboard/reports', element: <ReportsListPage /> },

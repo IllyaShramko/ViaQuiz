@@ -1,2 +1,2 @@
-export { QuizCard, HOME_QUIZ_GRADIENTS } from './QuizCard';
+export { QuizCard } from './QuizCard';
 export type { QuizCardProps } from './QuizCard.types';

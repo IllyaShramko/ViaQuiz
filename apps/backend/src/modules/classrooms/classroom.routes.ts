@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate } from "../../middlewares/authMiddleware";
+import { authenticate, authorizeRoles } from "../../middlewares/authMiddleware";
 import { validateBody } from "../../middlewares/validateMiddleware";
 import { ClassroomController } from "./classroom.controller";
 import {
@@ -21,7 +21,7 @@ classroomRouter.get(
 );
 
 // Apply auth to all subsequent classroom routes (Teacher access)
-classroomRouter.use(authenticate);
+classroomRouter.use(authenticate, authorizeRoles("TEACHER", "ADMIN"));
 
 // Global teacher invitations routes
 classroomRouter.get(
@@ -45,6 +45,10 @@ classroomRouter.post(
 	ClassroomController.createClassroom,
 );
 classroomRouter.get("/:uuid", ClassroomController.getClassroom);
+classroomRouter.get(
+	"/:uuid/performance",
+	ClassroomController.getClassroomPerformance,
+);
 classroomRouter.put(
 	"/:uuid",
 	validateBody(updateClassroomSchema),
@@ -75,6 +79,10 @@ classroomRouter.get(
 classroomRouter.get(
 	"/:classUuid/courses/:courseUuid",
 	ClassroomController.getCourse,
+);
+classroomRouter.get(
+	"/:classUuid/courses/:courseUuid/performance",
+	ClassroomController.getCoursePerformance,
 );
 classroomRouter.post(
 	"/:uuid/courses",

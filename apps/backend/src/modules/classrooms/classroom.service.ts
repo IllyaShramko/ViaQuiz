@@ -2,16 +2,127 @@ import bcrypt from "bcryptjs";
 import { CLASSROOM_LIMITS } from "../../config/limits";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../errors/customErrors";
 import {
-	generateClassCode,
 	generateRandomDigits,
 	generateSimplePassword,
 	generateStudentLogin,
 } from "../../tools/credentialsGenerator";
 import { UserRepository } from "../users/user.repository";
+import {
+	buildStudentAnalytics,
+	computeGrade12,
+	parseAnalyticsDateFilter,
+} from "../students/studentAnalytics.helper";
 import { sendCourseInvitationEmail } from "./classroom.mail";
 import { ClassroomRepository } from "./classroom.repository";
 import type { ClassroomServiceContract } from "./types/classrooms.contracts";
-import type { StudentAnalyticsHistoryItem } from "./types/classrooms.types";
+import type {
+	ClassroomPerformanceResponse,
+	RawClassroomQuizResult,
+} from "./types/classrooms.types";
+
+function aggregatePerformanceStats(
+	studentsList: Array<{
+		id: number;
+		uuid: string;
+		firstName: string;
+		lastName: string;
+		login: string;
+	}>,
+	participants: RawClassroomQuizResult[],
+	totalCourses: number,
+	totalSessions: number,
+): ClassroomPerformanceResponse {
+	const perStudent = new Map<
+		number,
+		{
+			passedTests: number;
+			gradeSum: number;
+			correctAnswers: number;
+			totalQuestions: number;
+		}
+	>();
+
+	let totalGradeSum = 0;
+	let totalCorrectAnswers = 0;
+	let totalQuestions = 0;
+
+	for (const participant of participants || []) {
+		if (!participant.studentId || !participant.result) continue;
+
+		const res = participant.result;
+		const grade = computeGrade12(res.correctAnswersCount, res.totalQuestionsCount);
+
+		const entry = perStudent.get(participant.studentId) ?? {
+			passedTests: 0,
+			gradeSum: 0,
+			correctAnswers: 0,
+			totalQuestions: 0,
+		};
+
+		entry.passedTests += 1;
+		entry.gradeSum += grade;
+		entry.correctAnswers += res.correctAnswersCount;
+		entry.totalQuestions += res.totalQuestionsCount;
+		perStudent.set(participant.studentId, entry);
+
+		totalGradeSum += grade;
+		totalCorrectAnswers += res.correctAnswersCount;
+		totalQuestions += res.totalQuestionsCount;
+	}
+
+	const students = studentsList
+		.map((student) => {
+			const stats = perStudent.get(student.id);
+			const passedTests = stats?.passedTests ?? 0;
+			const averageGrade =
+				passedTests > 0 && stats
+					? Number((stats.gradeSum / passedTests).toFixed(1))
+					: 0;
+			const accuracyPercentage =
+				stats && stats.totalQuestions > 0
+					? Math.round((stats.correctAnswers / stats.totalQuestions) * 100)
+					: 0;
+
+			return {
+				uuid: student.uuid,
+				firstName: student.firstName,
+				lastName: student.lastName,
+				login: student.login,
+				passedTests,
+				averageGrade,
+				accuracyPercentage,
+			};
+		})
+		.sort((a, b) => {
+			if (b.passedTests !== a.passedTests) return b.passedTests - a.passedTests;
+			if (b.averageGrade !== a.averageGrade) return b.averageGrade - a.averageGrade;
+			return a.lastName.localeCompare(b.lastName, "uk");
+		});
+
+	const totalPassedTests = participants.length;
+	const activeStudents = students.filter((s) => s.passedTests > 0).length;
+	const averageGrade =
+		totalPassedTests > 0
+			? Number((totalGradeSum / totalPassedTests).toFixed(1))
+			: 0;
+	const accuracyPercentage =
+		totalQuestions > 0
+			? Math.round((totalCorrectAnswers / totalQuestions) * 100)
+			: 0;
+
+	return {
+		summary: {
+			totalStudents: studentsList.length,
+			activeStudents,
+			totalPassedTests,
+			averageGrade,
+			accuracyPercentage,
+			totalCourses,
+			totalSessions,
+		},
+		students,
+	};
+}
 
 export const ClassroomService: ClassroomServiceContract = {
 	async getClassrooms(teacherId) {
@@ -48,14 +159,8 @@ export const ClassroomService: ClassroomServiceContract = {
 			);
 		}
 
-		let code = data.code?.toUpperCase().trim();
-		if (!code) {
-			code = generateClassCode(6);
-		}
-
 		return await ClassroomRepository.createClassroom({
 			name: data.name.trim(),
-			code,
 			teacherId,
 		});
 	},
@@ -66,6 +171,27 @@ export const ClassroomService: ClassroomServiceContract = {
 			throw new NotFoundError("Клас не знайдено");
 		}
 		return classroom;
+	},
+
+	async getClassroomPerformance(uuid, teacherId, filter) {
+		const classroom = await ClassroomRepository.findClassroomByUuid(uuid, teacherId);
+		if (!classroom) {
+			throw new NotFoundError("Клас не знайдено");
+		}
+
+		const { fromDate, toDate } = parseAnalyticsDateFilter(filter);
+
+		const [participants, totalSessions] = await Promise.all([
+			ClassroomRepository.findClassroomQuizResults(classroom.id, fromDate, toDate),
+			ClassroomRepository.countClassroomSessions(classroom.id, fromDate, toDate),
+		]);
+
+		return aggregatePerformanceStats(
+			classroom.students,
+			participants,
+			classroom.courses.length,
+			totalSessions,
+		);
 	},
 
 	async updateClassroom(uuid, teacherId, data) {
@@ -218,10 +344,7 @@ export const ClassroomService: ClassroomServiceContract = {
 			throw new NotFoundError("Учня не знайдено в цьому класі");
 		}
 
-		const fromDate = filter?.from ? new Date(filter.from) : undefined;
-		const toDate = filter?.to
-			? new Date(filter.to.includes("T") ? filter.to : `${filter.to}T23:59:59.999Z`)
-			: undefined;
+		const { fromDate, toDate } = parseAnalyticsDateFilter(filter);
 
 		const quizParticipants = await ClassroomRepository.findStudentQuizResults(
 			student.id,
@@ -229,112 +352,11 @@ export const ClassroomService: ClassroomServiceContract = {
 			toDate,
 		);
 
-		const gradeCounts: Record<string, number> = {};
-		let totalScoreSum = 0;
-		let totalCorrectAnswers = 0;
-		let totalQuestions = 0;
-
-		const timeline: Array<{
-			date: string;
-			timestamp: number;
-			score: number;
-			grade: number;
-			quizTitle: string;
-		}> = [];
-
-		const history: StudentAnalyticsHistoryItem[] = (quizParticipants || []).map((p) => {
-			const res = p.result || { score: 0, correctAnswersCount: 0, totalQuestionsCount: 0 };
-			const dateObj = new Date(p.joinedAt);
-			const formattedDate = `${String(dateObj.getDate()).padStart(2, "0")}.${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
-			const formattedFullDate = dateObj.toISOString().split("T")[0] || "";
-			const formattedTime = `${String(dateObj.getHours()).padStart(2, "0")}:${String(dateObj.getMinutes()).padStart(2, "0")}`;
-
-			const maxQuestions = res.totalQuestionsCount || 1;
-			const grade12 = Math.round((res.correctAnswersCount / maxQuestions) * 12);
-			const safeGrade = Math.max(1, Math.min(12, grade12 || 1));
-
-			const gradeKey = `Оцінка ${safeGrade}`;
-			gradeCounts[gradeKey] = (gradeCounts[gradeKey] || 0) + 1;
-
-			totalScoreSum += res.score;
-			totalCorrectAnswers += res.correctAnswersCount;
-			totalQuestions += res.totalQuestionsCount;
-
-			timeline.push({
-				date: formattedFullDate,
-				timestamp: dateObj.getTime(),
-				score: res.score,
-				grade: safeGrade,
-				quizTitle: p.room?.quiz?.name || "Тест",
-			});
-
-			return {
-				id: p.id,
-				uuid: p.uuid,
-				date: formattedDate,
-				fullDate: formattedFullDate,
-				joinTime: formattedTime,
-				joinedAt: p.joinedAt,
-				score: res.score,
-				grade: safeGrade,
-				correctAnswersCount: res.correctAnswersCount,
-				totalQuestionsCount: res.totalQuestionsCount,
-				quizTitle: p.room?.quiz?.name || "Тест",
-				quizCoverImage: p.room?.quiz?.coverImg || null,
-				courseName: p.room?.course?.name || "Без курсу",
-			};
+		return buildStudentAnalytics({
+			student,
+			allResultsInRange: quizParticipants,
+			selectedCourseUuid: filter?.courseUuid,
 		});
-
-		timeline.sort((a, b) => a.timestamp - b.timestamp);
-
-		const totalTests = history.length;
-		const averageGrade =
-			totalTests > 0
-				? Number(
-						(
-							history.reduce((sum, item) => sum + item.grade, 0) / totalTests
-						).toFixed(1),
-					)
-				: 0;
-
-		const accuracyPercentage =
-			totalQuestions > 0
-				? Math.round((totalCorrectAnswers / totalQuestions) * 100)
-				: 0;
-
-		return {
-			student: {
-				id: student.id,
-				uuid: student.uuid,
-				firstName: student.firstName,
-				lastName: student.lastName,
-				login: student.login,
-				classroomName: student.classroom.name,
-				classroomId: student.classroom.id,
-				classroomUuid: student.classroom.uuid,
-				courses: student.courses,
-			},
-			stats: {
-				totalTests,
-				averageGrade,
-				accuracyPercentage,
-				totalCorrectAnswers,
-				totalQuestions,
-			},
-			charts: {
-				progress: {
-					categories: timeline.map((t) => t.date),
-					grades: timeline.map((t) => t.grade),
-					scores: timeline.map((t) => t.score),
-					quizTitles: timeline.map((t) => t.quizTitle),
-				},
-				distribution: {
-					labels: Object.keys(gradeCounts),
-					series: Object.values(gradeCounts),
-				},
-			},
-			history,
-		};
 	},
 
 	async getCourse(classUuid, courseUuid, teacherId) {
@@ -348,6 +370,31 @@ export const ClassroomService: ClassroomServiceContract = {
 		}
 
 		return course;
+	},
+
+	async getCoursePerformance(classUuid, courseUuid, teacherId, filter) {
+		const course = await ClassroomRepository.findCourseByUuid(courseUuid);
+		if (!course || course.classroom.uuid !== classUuid) {
+			throw new NotFoundError("Курс не знайдено у цьому класі");
+		}
+
+		if (course.creatorId !== teacherId && course.teacherId !== teacherId) {
+			throw new ForbiddenError("У вас немає доступу до цього курсу");
+		}
+
+		const { fromDate, toDate } = parseAnalyticsDateFilter(filter);
+
+		const [participants, totalSessions] = await Promise.all([
+			ClassroomRepository.findCourseQuizResults(course.id, fromDate, toDate),
+			ClassroomRepository.countCourseSessions(course.id, fromDate, toDate),
+		]);
+
+		return aggregatePerformanceStats(
+			course.students,
+			participants,
+			1,
+			totalSessions,
+		);
 	},
 
 	async createCourse(classUuid, teacherId, data) {

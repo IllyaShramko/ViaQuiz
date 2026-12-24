@@ -1,0 +1,84 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.description {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary, #9090a8);
+}
+
+.emailChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--color-bg-surface, #1a1a26);
+  border: 1px solid var(--color-border, #2a2a3a);
+  color: var(--color-text-primary, #f0f0f5);
+  font-size: 0.875rem;
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.emailIcon {
+  color: var(--color-text-secondary, #9090a8);
+  flex-shrink: 0;
+}
+
+.codeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.codeLabel {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #9090a8);
+}
+
+.errorText {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #fca5a5;
+  text-align: center;
+}
+
+.resendRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cooldownText {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted, #606078);
+  font-variant-numeric: tabular-nums;
+}
+
+.resendBtn {
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--color-accent-hover, #9b5cff);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--transition-fast, 150ms ease);
+}
+
+.resendBtn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.resendBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -37,7 +37,7 @@ export function TeacherQuizzesGrid({
     return (
       <TeacherEmptyState
         title="Нічого не знайдено"
-        message="Спробуйте змінити пошуковий запит або створіть власну вікторину."
+        message="Змініть пошуковий запит або створіть власну вікторину"
       />
     );
   }

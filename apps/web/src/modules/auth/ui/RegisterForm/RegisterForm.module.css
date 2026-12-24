@@ -1,0 +1,49 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.inviteNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background-color: var(--vq-surface);
+  border: 1px solid var(--vq-hairline-strong);
+  color: var(--vq-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.inviteIcon {
+  color: var(--vq-text-secondary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.errorBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background-color: rgba(229, 72, 77, 0.08);
+  border: 1px solid rgba(229, 72, 77, 0.28);
+  color: var(--vq-text-primary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.errorIcon {
+  color: var(--vq-negative);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}

@@ -1,5 +1,6 @@
 import { StudentService } from "./student.service";
 import type { StudentControllerContract } from "./types/students.contracts";
+import type { StudentAnalyticsFilterDTO } from "./types/students.types";
 
 export const StudentController: StudentControllerContract = {
 	async login(req, res, next) {
@@ -26,6 +27,20 @@ export const StudentController: StudentControllerContract = {
 			const studentId = res.locals.studentId as number;
 			const dashboard = await StudentService.getDashboard(studentId);
 			res.status(200).json(dashboard);
+		} catch (error) {
+			next(error);
+		}
+	},
+
+	async getAnalytics(req, res, next) {
+		try {
+			const studentId = res.locals.studentId as number;
+			const filter: StudentAnalyticsFilterDTO = {};
+			if (req.query.from) filter.from = String(req.query.from);
+			if (req.query.to) filter.to = String(req.query.to);
+			if (req.query.courseUuid) filter.courseUuid = String(req.query.courseUuid);
+			const analytics = await StudentService.getAnalytics(studentId, filter);
+			res.status(200).json(analytics);
 		} catch (error) {
 			next(error);
 		}

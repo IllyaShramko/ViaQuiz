@@ -2,18 +2,25 @@
 
 .teacher-quizzes-header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  margin-top: 1rem;
+  gap: 12px;
+  margin: 0;
 }
 
 .teacher-quizzes-header__title {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--color-text-primary, #f0f0f5);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-text-secondary, #a1a1a6);
+  margin: 0;
 }
 
 .teacher-quizzes-count {
-  font-size: 0.85rem;
-  color: var(--color-text-muted, #606078);
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted, #85858b);
 }

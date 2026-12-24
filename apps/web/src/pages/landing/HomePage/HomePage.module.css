@@ -1,0 +1,5 @@
+.page {
+  background-color: var(--vq-bg);
+  color: var(--vq-text-primary);
+  overflow-x: clip;
+}

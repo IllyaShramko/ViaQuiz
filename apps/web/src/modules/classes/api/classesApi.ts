@@ -8,6 +8,7 @@ import type {
   VerifyInvitationResponseDto,
   StudentAnalyticsDto,
   StudentDto,
+  ClassroomPerformanceDto,
 } from '@viaquiz/shared-types';
 
 export interface GetClassroomsResponse {
@@ -19,7 +20,6 @@ export interface GetClassroomsResponse {
 
 export interface CreateClassroomRequest {
   name: string;
-  code?: string;
 }
 
 export interface UpdateClassroomRequest {
@@ -74,6 +74,20 @@ export const classesApi = baseApi.injectEndpoints({
     getClassroom: builder.query<ClassroomDto, string>({
       query: (uuid) => `/classrooms/${uuid}`,
       providesTags: (_result, _error, uuid) => [{ type: 'Classroom', id: uuid }],
+    }),
+
+    getClassroomPerformance: builder.query<
+      ClassroomPerformanceDto,
+      { classUuid: string; from?: string; to?: string }
+    >({
+      query: ({ classUuid, from, to }) => {
+        const params = new URLSearchParams();
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
+        const qs = params.toString();
+        return `/classrooms/${classUuid}/performance${qs ? `?${qs}` : ''}`;
+      },
+      providesTags: (_result, _error, { classUuid }) => [{ type: 'Classroom', id: classUuid }],
     }),
 
     createClassroom: builder.mutation<ClassroomDto, CreateClassroomRequest>({
@@ -132,14 +146,15 @@ export const classesApi = baseApi.injectEndpoints({
       ],
     }),
 
-    getStudentAnalytics: builder.query<
+    getClassroomStudentAnalytics: builder.query<
       StudentAnalyticsDto,
-      { classUuid: string; studentUuid: string; from?: string; to?: string }
+      { classUuid: string; studentUuid: string; from?: string; to?: string; courseUuid?: string }
     >({
-      query: ({ classUuid, studentUuid, from, to }) => {
+      query: ({ classUuid, studentUuid, from, to, courseUuid }) => {
         const params = new URLSearchParams();
         if (from) params.append('from', from);
         if (to) params.append('to', to);
+        if (courseUuid) params.append('courseUuid', courseUuid);
         const qs = params.toString();
         return `/classrooms/${classUuid}/students/${studentUuid}${qs ? `?${qs}` : ''}`;
       },
@@ -148,6 +163,24 @@ export const classesApi = baseApi.injectEndpoints({
 
     getCourse: builder.query<CourseDto, { classUuid: string; courseUuid: string }>({
       query: ({ classUuid, courseUuid }) => `/classrooms/${classUuid}/courses/${courseUuid}`,
+      providesTags: (_result, _error, { courseUuid }) => [
+        'Classroom',
+        'Course',
+        { type: 'Course', id: courseUuid },
+      ],
+    }),
+
+    getCoursePerformance: builder.query<
+      ClassroomPerformanceDto,
+      { classUuid: string; courseUuid: string; from?: string; to?: string }
+    >({
+      query: ({ classUuid, courseUuid, from, to }) => {
+        const params = new URLSearchParams();
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
+        const qs = params.toString();
+        return `/classrooms/${classUuid}/courses/${courseUuid}/performance${qs ? `?${qs}` : ''}`;
+      },
       providesTags: (_result, _error, { courseUuid }) => [
         'Classroom',
         'Course',
@@ -321,14 +354,16 @@ export const classesApi = baseApi.injectEndpoints({
 export const {
   useGetClassroomsQuery,
   useGetClassroomQuery,
+  useGetClassroomPerformanceQuery,
   useCreateClassroomMutation,
   useUpdateClassroomMutation,
   useDeleteClassroomMutation,
   useAddStudentMutation,
   useResetStudentPasswordMutation,
   useDeleteStudentMutation,
-  useGetStudentAnalyticsQuery,
+  useGetClassroomStudentAnalyticsQuery,
   useGetCourseQuery,
+  useGetCoursePerformanceQuery,
   useCreateCourseMutation,
   useUpdateCourseMutation,
   useEnrollStudentsToCourseMutation,

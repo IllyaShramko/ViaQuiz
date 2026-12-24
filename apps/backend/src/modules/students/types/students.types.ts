@@ -18,7 +18,6 @@ export type StudentMe = Prisma.StudentGetPayload<{
 				id: true;
 				uuid: true;
 				name: true;
-				code: true;
 				teacher: {
 					select: {
 						id: true;
@@ -92,12 +91,24 @@ export interface StudentAuthPayload {
 	login: string;
 	classroomId: number;
 	classroomName: string;
-	classroomCode: string | null;
 }
 
 export interface StudentLoginResponse {
 	token: string;
 	student: StudentAuthPayload;
+}
+
+export interface StudentAnalyticsFilterDTO {
+	from?: string | undefined;
+	to?: string | undefined;
+	courseUuid?: string | undefined;
+}
+
+export interface StudentResultTotalRow {
+	result: {
+		correctAnswersCount: number;
+		totalQuestionsCount: number;
+	} | null;
 }
 
 export interface StudentResultItem {
@@ -107,13 +118,15 @@ export interface StudentResultItem {
 	date: string;
 	fullDate?: string | undefined;
 	joinTime: string;
-	joinedAt: Date | string;
+	joinedAt: string;
 	score: number;
 	grade: number;
 	correctAnswersCount: number;
 	totalQuestionsCount: number;
+	accuracyPercentage?: number | undefined;
 	quizTitle: string;
 	quizCoverImage: string | null;
+	courseUuid?: string | null | undefined;
 	courseName: string;
 }
 
@@ -128,32 +141,9 @@ export interface StudentResultsResponse {
 	total: number;
 }
 
-export interface StudentDashboardResponse {
-	student: {
-		id: number;
-		uuid: string;
-		firstName: string;
-		lastName: string;
-		login: string;
-		classroomName: string;
-		classroomCode: string | null;
-		teacherName: string;
-	};
-	stats: {
-		totalQuizzesPassed: number;
-		averageGrade: number;
-		coursesCount: number;
-	};
-	recentResults: StudentRecentResultItem[];
-	courses: Array<{
-		id: number;
-		uuid: string;
-		name: string;
-		roomsCount: number;
-	}>;
-}
-
 export type {
+	StudentAnalyticsDto,
+	StudentDashboardDto,
 	StudentClassroomDetailsDto,
 	ClassmateProfileDto,
 	ClassmateSummaryDto,

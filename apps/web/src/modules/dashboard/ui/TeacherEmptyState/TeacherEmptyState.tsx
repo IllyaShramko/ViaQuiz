@@ -3,20 +3,19 @@ import styles from './TeacherEmptyState.module.css';
 
 export function TeacherEmptyState({
   title = 'Нічого не знайдено',
-  message = 'Спробуйте змінити пошуковий запит або створіть власну вікторину.',
+  message = 'Змініть пошуковий запит або створіть власну вікторину',
   isError = false,
   onRetry,
 }: TeacherEmptyStateProps) {
   return (
     <div className={isError ? styles['teacher-quizzes-error'] : styles['teacher-quizzes-empty']}>
-      <h3>{title}</h3>
-      <p>{message}</p>
+      <h3 className={styles.title}>{title}</h3>
+      <p className={styles.message}>{message}</p>
       {isError && onRetry && (
         <button
           type="button"
-          className="btn btn--primary"
+          className={styles['retry-btn']}
           onClick={onRetry}
-          style={{ marginTop: '1rem' }}
         >
           Спробувати знову
         </button>

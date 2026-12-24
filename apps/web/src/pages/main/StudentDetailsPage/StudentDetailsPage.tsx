@@ -1,49 +1,48 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  useGetStudentAnalyticsQuery,
+  useGetClassroomStudentAnalyticsQuery,
   useGetClassroomQuery,
-  StudentProgressChart,
-  StudentGradeDistributionChart,
+  usePerformancePeriodFilter,
   ResetPasswordModal,
+  ArrowLeftLineIcon,
+  CheckLineIcon,
+  CopyLineIcon,
+  LockLineIcon,
 } from '../../../modules/classes';
-import { useTeacherHeader } from '../../../shared';
-import { DateFilterBar } from '../../../shared/ui';
-import styles from '../../../modules/classes/ui/Classes.module.css';
-
-const formatDateToInput = (d: Date): string => {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const getDefaultDateRange = () => {
-  const to = new Date();
-  const from = new Date();
-  from.setDate(to.getDate() - 30);
-  return {
-    from: formatDateToInput(from),
-    to: formatDateToInput(to),
-  };
-};
+import { StudentAnalyticsView } from '../../../modules/students';
+import {
+  copyToClipboard,
+  getUserInitials,
+  useTeacherHeader,
+} from '../../../shared';
+import styles from './StudentDetailsPage.module.css';
 
 export function StudentDetailsPage() {
   const { classUuid, studentUuid } = useParams<{ classUuid: string; studentUuid: string }>();
   const navigate = useNavigate();
 
-  const defaultDates = useMemo(() => getDefaultDateRange(), []);
-  const [fromDate, setFromDate] = useState(defaultDates.from);
-  const [toDate, setToDate] = useState(defaultDates.to);
-  const [appliedFilter, setAppliedFilter] = useState<{ from?: string; to?: string }>(defaultDates);
+  const periodFilter = usePerformancePeriodFilter();
+  const [selectedCourseUuid, setSelectedCourseUuid] = useState('');
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [copiedLogin, setCopiedLogin] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
 
-  const { data, isLoading, error, refetch } = useGetStudentAnalyticsQuery(
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const { data, isLoading, isFetching, isError } = useGetClassroomStudentAnalyticsQuery(
     {
       classUuid: classUuid || '',
       studentUuid: studentUuid || '',
-      from: appliedFilter.from,
-      to: appliedFilter.to,
+      from: periodFilter.appliedRange.from,
+      to: periodFilter.appliedRange.to,
+      courseUuid: selectedCourseUuid || undefined,
     },
     { skip: !classUuid || !studentUuid },
   );
@@ -54,147 +53,119 @@ export function StudentDetailsPage() {
 
   useTeacherHeader(
     {
-      title: classroom?.name || 'Клас',
+      title: classroom?.name || data?.student.classroomName || 'Клас',
       showBack: true,
       backTo: `/classes/${classUuid}`,
       backLabel: 'Назад до класу',
     },
-    [classroom?.name, classUuid],
+    [classroom?.name, data?.student.classroomName, classUuid],
   );
 
-  const handleApplyFilter = () => {
-    setAppliedFilter({
-      from: fromDate || undefined,
-      to: toDate || undefined,
-    });
-    refetch();
+  const handleCopyLogin = async (login: string) => {
+    const ok = await copyToClipboard(login);
+    if (!ok) return;
+    setCopiedLogin(true);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedLogin(false);
+      copyTimerRef.current = null;
+    }, 1500);
   };
 
-  const handleReset = () => {
-    const defaults = getDefaultDateRange();
-    setFromDate(defaults.from);
-    setToDate(defaults.to);
-    setAppliedFilter(defaults);
-    refetch();
-  };
-
-  if (isLoading) {
+  if (isLoading && !data) {
     return (
-      <div className={styles['classes-container']}>
-        <div style={{ textAlign: 'center', padding: '80px 0', color: '#9090a8' }}>
-          Завантаження аналітики учня...
-        </div>
+      <div className={styles.container}>
+        <div className={styles.loadingState}>Завантаження аналітики учня</div>
       </div>
     );
   }
 
-  if (error || !data) {
+  if ((isError || !data) && !isLoading) {
     return (
-      <div className={styles['classes-container']}>
-        <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #ef4444', color: '#fca5a5', padding: '20px', borderRadius: '12px' }}>
-          Не вдалося завантажити дані учня.
-          <br />
+      <div className={styles.container}>
+        <div className={styles.errorBanner} role="alert">
+          <span>Не вдалося завантажити дані учня</span>
           <button
             type="button"
             onClick={() => navigate(classUuid ? `/classes/${classUuid}` : '/classes')}
-            className={styles['btn-secondary']}
-            style={{ marginTop: '12px' }}
+            className={styles.backLinkBtn}
           >
-            ← Повернутися до класу
+            <ArrowLeftLineIcon size={16} />
+            <span>Повернутися до класу</span>
           </button>
         </div>
       </div>
     );
   }
 
-  const { student, stats, charts, history } = data;
+  const student = data?.student;
+  const initials = getUserInitials(student);
 
   return (
-    <div className={styles['classes-container']}>
-      <div className={styles['student-detail-header']}>
-        <h1 className={styles['student-detail-title']}>
-          Учень: {student.lastName} {student.firstName}
-        </h1>
+    <div className={styles.container}>
+      {student && (
+        <section className={styles.studentBar} aria-label="Дані учня">
+          <div className={styles.studentIdentity}>
+            <span className={styles.avatarChip} aria-hidden="true">
+              {initials}
+            </span>
+            <h2 className={styles.studentName}>
+              {student.lastName} {student.firstName}
+            </h2>
+            <span className={styles.metaDot} aria-hidden="true">·</span>
+            <span className={styles.classroomLabel}>{student.classroomName}</span>
+            <button
+              type="button"
+              className={`${styles.copyLoginBtn} ${copiedLogin ? styles.isCopied : ''}`}
+              onClick={() => handleCopyLogin(student.login)}
+              title={copiedLogin ? 'Скопійовано' : 'Копіювати логін'}
+            >
+              <span>{student.login}</span>
+              {copiedLogin ? (
+                <CheckLineIcon size={16} className={styles.copyIconSuccess} />
+              ) : (
+                <CopyLineIcon size={16} className={styles.copyIconDefault} />
+              )}
+            </button>
+          </div>
 
-        <button
-          type="button"
-          className={styles['btn-forgot-password']}
-          onClick={() => setIsResetModalOpen(true)}
-        >
-          Забув пароль?
-        </button>
-      </div>
+          <button
+            type="button"
+            className={styles.resetPasswordBtn}
+            onClick={() => setIsResetModalOpen(true)}
+          >
+            <LockLineIcon size={16} className={styles.btnIcon} />
+            <span>Скинути пароль</span>
+          </button>
+        </section>
+      )}
 
-      <div style={{ textAlign: 'center', margin: '10px 0 20px 0' }}>
-        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#f0f0f5', margin: 0 }}>
-          Загальні результати учня
-        </h2>
-        <p style={{ color: '#9090a8', fontSize: '0.9rem', margin: '4px 0 0 0' }}>
-          Клас: {student.classroomName} • Логін: <span style={{ fontFamily: 'monospace', color: '#863bff' }}>{student.login}</span> • Середня оцінка: <span style={{ color: '#22c55e', fontWeight: 700 }}>{stats.averageGrade} / 12</span>
-        </p>
-      </div>
-
-      <div className={styles['charts-grid']}>
-        <StudentProgressChart
-          categories={charts.progress.categories}
-          grades={charts.progress.grades}
-          quizTitles={charts.progress.quizTitles}
-          title="Прогрес"
-        />
-
-        <StudentGradeDistributionChart
-          labels={charts.distribution.labels}
-          series={charts.distribution.series}
-          title="Оцінки"
-        />
-      </div>
-
-      {/* Date Filter Bar */}
-      <DateFilterBar
-        fromDate={fromDate}
-        toDate={toDate}
-        onFromDateChange={setFromDate}
-        onToDateChange={setToDate}
-        onSubmit={handleApplyFilter}
-        onReset={handleReset}
-        className={styles['student-detail-filter-wrapper']}
+      <StudentAnalyticsView
+        data={data}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        preset={periodFilter.preset}
+        customFrom={periodFilter.customFrom}
+        customTo={periodFilter.customTo}
+        appliedRange={periodFilter.appliedRange}
+        isCustomInvalid={periodFilter.isCustomInvalid}
+        onSelectPreset={periodFilter.onSelectPreset}
+        onCustomFromChange={periodFilter.onCustomFromChange}
+        onCustomToChange={periodFilter.onCustomToChange}
+        onApplyCustom={periodFilter.onApplyCustom}
+        selectedCourseUuid={selectedCourseUuid}
+        onSelectCourse={setSelectedCourseUuid}
+        backToPath={`/classes/${classUuid}/students/${studentUuid}`}
+        progressTitle="Динаміка оцінок"
+        distributionTitle="Розподіл за рівнями"
       />
 
-      <div className={styles['history-section']}>
-        <h3 className={styles['history-title']}>Історія проходжень тестувань:</h3>
-
-        {history.length === 0 ? (
-          <div style={{ background: '#1a1a26', border: '1px solid #2a2a3a', borderRadius: '12px', padding: '30px', textAlign: 'center', color: '#9090a8' }}>
-            За обраний період тестувань не знайдено
-          </div>
-        ) : (
-          <div className={styles['history-list']}>
-            {history.map((item) => (
-              <div key={item.uuid} className={styles['history-item']}>
-                <div className={styles['history-info']}>
-                  <span className={styles['history-quiz-name']}>{item.quizTitle}</span>
-                  <div className={styles['history-meta']}>
-                    <span>Дата: <strong>{item.date}</strong></span>
-                    <span>Час приєднання: <strong>{item.joinTime}</strong></span>
-                    <span>Предмет/курс: <strong>{item.courseName}</strong></span>
-                    <span>Правильних: <strong>{item.correctAnswersCount} / {item.totalQuestionsCount}</strong></span>
-                  </div>
-                </div>
-
-                <div className={styles['history-grade-badge']}>
-                  <span className={styles['history-grade-label']}>Оцінка:</span>
-                  <span className={styles['history-grade-val']}>{item.grade}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Reset Password Modal */}
-      {isResetModalOpen && (
+      {student && classUuid && (
         <ResetPasswordModal
-          classUuid={classUuid!}
+          classUuid={classUuid}
           studentUuid={student.uuid}
           studentName={`${student.lastName} ${student.firstName}`}
           isOpen={isResetModalOpen}
@@ -203,4 +174,4 @@ export function StudentDetailsPage() {
       )}
     </div>
   );
-};
+}

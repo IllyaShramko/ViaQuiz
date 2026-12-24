@@ -1,0 +1,70 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.cell {
+  width: 100%;
+  height: 52px;
+  padding: 0;
+  text-align: center;
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--vq-text-primary, var(--color-text-primary, #f0f0f5));
+  background-color: var(--vq-surface-raised, var(--color-bg-surface, #1a1a26));
+  border: 1px solid var(--vq-hairline-strong, var(--color-border, #2a2a3a));
+  border-radius: 8px;
+  caret-color: var(--vq-accent, var(--color-accent, #863bff));
+  transition:
+    border-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.cell::placeholder {
+  color: var(--vq-text-muted, var(--color-text-muted, #606078));
+  opacity: 0.45;
+}
+
+.cell:hover:not(:disabled):not(:focus) {
+  border-color: rgba(238, 240, 245, 0.24);
+}
+
+.cell:focus,
+.cell:focus-visible {
+  outline: none;
+  background-color: var(--vq-surface, var(--color-bg-elevated, #12121a));
+  border-color: var(--vq-accent, var(--color-border-focus, #863bff));
+  box-shadow: 0 0 0 2px rgba(134, 59, 255, 0.2);
+}
+
+.cellFilled:not(:focus) {
+  border-color: rgba(238, 240, 245, 0.2);
+}
+
+.cellError {
+  border-color: var(--vq-negative, var(--color-error, #ef4444));
+}
+
+.cellError:focus,
+.cellError:focus-visible {
+  border-color: var(--vq-negative, var(--color-error, #ef4444));
+  box-shadow: 0 0 0 2px rgba(229, 72, 77, 0.2);
+}
+
+.cell:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .cell {
+    height: 48px;
+    font-size: 18px;
+  }
+}

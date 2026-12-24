@@ -1,18 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { VariantEditor } from '../VariantEditor';
 import { TypeAnswerEditor } from '../TypeAnswerEditor';
 import { useUploadImageMutation } from '../../api/quizEditorApi';
+import { TrashLineIcon, UploadLineIcon } from '../editorIcons';
 import type { QuestionEditorProps } from './QuestionEditor.types';
-import { UploadIcon, BinIcon } from '../../../../shared';
 import styles from './QuestionEditor.module.css';
 
-export const QuestionEditor: React.FC<QuestionEditorProps> = ({ question, onUpdate }) => {
+interface ScopedUploadError {
+  questionId: number;
+  message: string;
+}
+
+export function QuestionEditor({ question, onUpdate }: QuestionEditorProps) {
   const [uploadImage, { isLoading: isUploading }] = useUploadImageMutation();
   const [isDragOver, setIsDragOver] = useState(false);
+  const [uploadErrorState, setUploadErrorState] = useState<ScopedUploadError | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const uploadErrorId = useId();
 
+  const uploadError =
+    uploadErrorState?.questionId === question.id ? uploadErrorState.message : null;
+
+  // Fallback auto-resize for browsers without CSS `field-sizing: content`
   useEffect(() => {
+    if (
+      typeof window.CSS?.supports === 'function' &&
+      window.CSS.supports('field-sizing', 'content')
+    ) {
+      return;
+    }
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
@@ -20,13 +37,21 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ question, onUpda
   }, [question.text]);
 
   const handleFileUpload = async (file: File) => {
+    setUploadErrorState(null);
+
     if (!file.type.startsWith('image/')) {
-      alert('Будь ласка, оберіть файл зображення');
+      setUploadErrorState({
+        questionId: question.id,
+        message: 'Оберіть файл зображення (PNG, JPG, WebP або GIF)',
+      });
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert('Розмір файлу не може перевищувати 5 МБ');
+      setUploadErrorState({
+        questionId: question.id,
+        message: 'Розмір файлу не може перевищувати 5 МБ',
+      });
       return;
     }
 
@@ -36,10 +61,18 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ question, onUpda
       const res = await uploadImage(formData).unwrap();
       if (res.data?.url) {
         onUpdate({ media: res.data.url });
+      } else {
+        setUploadErrorState({
+          questionId: question.id,
+          message: 'Сервер не повернув посилання на зображення',
+        });
       }
     } catch (err) {
       console.error('Failed to upload image:', err);
-      alert('Помилка при завантаженні зображення. Спробуйте ще раз.');
+      setUploadErrorState({
+        questionId: question.id,
+        message: 'Не вдалося завантажити зображення',
+      });
     }
   };
 
@@ -48,7 +81,7 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ question, onUpda
     if (file) {
       handleFileUpload(file);
     }
-    // reset input so the same file can be selected again if needed
+    // Reset input so the same file can be selected again if needed
     e.target.value = '';
   };
 
@@ -81,55 +114,72 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ question, onUpda
             ref={textareaRef}
             rows={1}
             className={styles['question-text-input']}
-            placeholder="Введіть текст запитання..."
+            placeholder="Текст запитання"
+            aria-label="Текст запитання"
             value={question.text}
             onChange={(e) => onUpdate({ text: e.target.value })}
           />
         </div>
 
-        <div className={styles['question-media-area']}>
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            style={{ display: 'none' }}
-          />
+        <div className={styles['question-media-block']}>
+          <div className={styles['question-media-area']}>
+            <input
+              type="file"
+              ref={fileInputRef}
+              className={styles['hidden-input']}
+              onChange={handleFileChange}
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              aria-describedby={uploadError ? uploadErrorId : undefined}
+            />
 
-          {question.media ? (
-            <div className={styles['media-preview']}>
-              <img src={question.media} alt="Question media" />
+            {question.media ? (
+              <div className={styles['media-preview']}>
+                <img src={question.media} alt="Зображення питання" />
+                <button
+                  type="button"
+                  className={styles['media-remove-btn']}
+                  onClick={() => {
+                    setUploadErrorState(null);
+                    onUpdate({ media: null });
+                  }}
+                  title="Видалити зображення"
+                >
+                  <TrashLineIcon size={14} />
+                  <span>Видалити</span>
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
-                className={styles['media-remove-btn']}
-                onClick={() => onUpdate({ media: null })}
-                title="Видалити зображення"
+                className={`${styles['media-placeholder']} ${isDragOver ? styles['is-dragover'] : ''} ${isUploading ? styles['is-uploading'] : ''}`}
+                onClick={() => !isUploading && fileInputRef.current?.click()}
+                onDrop={handleDrop}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                disabled={isUploading}
               >
-                <BinIcon width={14} height={14} />
-                <span>Видалити</span>
+                {isUploading ? (
+                  <div className={styles['media-placeholder-inner']}>
+                    <div className={styles['media-upload-spinner']} aria-hidden="true" />
+                    <span className={styles['placeholder-main']}>Завантаження</span>
+                  </div>
+                ) : (
+                  <div className={styles['media-placeholder-inner']}>
+                    <span className={styles['media-icon-chip']}>
+                      <UploadLineIcon size={16} />
+                    </span>
+                    <span className={styles['placeholder-main']}>Додати зображення</span>
+                    <span className={styles['placeholder-sub']}>PNG, JPG, WebP · до 5 МБ</span>
+                  </div>
+                )}
               </button>
-            </div>
-          ) : (
-            <div
-              className={`${styles['media-placeholder']} ${isDragOver ? styles['is-dragover'] : ''} ${isUploading ? styles['is-uploading'] : ''}`}
-              onClick={() => !isUploading && fileInputRef.current?.click()}
-              onDrop={handleDrop}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-            >
-              {isUploading ? (
-                <>
-                  <div className={styles['media-upload-spinner']} />
-                  <span>Завантаження зображення...</span>
-                </>
-              ) : (
-                <div className={styles['media-placeholder-inner']}>
-                  <UploadIcon width={28} height={28} />
-                  <span className={styles['placeholder-main']}>Додати медіа (або перетягніть сюди)</span>
-                  <span className={styles['placeholder-sub']}>PNG, JPG, WebP (до 5 МБ)</span>
-                </div>
-              )}
-            </div>
+            )}
+          </div>
+
+          {uploadError && (
+            <p id={uploadErrorId} className={styles['media-error']} role="alert">
+              {uploadError}
+            </p>
           )}
         </div>
       </div>
@@ -153,4 +203,4 @@ export const QuestionEditor: React.FC<QuestionEditorProps> = ({ question, onUpda
       </div>
     </div>
   );
-};
+}

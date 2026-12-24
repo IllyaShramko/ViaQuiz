@@ -1,127 +1,65 @@
-import { useState, useMemo } from 'react';
-import { useGetStudentResultsQuery } from '../../../modules/students';
+import { useSearchParams } from 'react-router-dom';
 import {
-  StudentProgressChart,
-  StudentGradeDistributionChart,
-} from '../../../modules/classes';
-import { DateFilterBar } from '../../../shared/ui';
-import type { PerformanceDateFilterState } from './StudentPerformancePage.types';
+  StudentAnalyticsView,
+  useGetStudentAnalyticsQuery,
+} from '../../../modules/students';
+import { usePerformancePeriodFilter } from '../../../modules/classes';
 import styles from './StudentPerformancePage.module.css';
 
-const formatDateToInput = (d: Date): string => {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const getDefaultDateRange = (): PerformanceDateFilterState => {
-  const to = new Date();
-  const from = new Date();
-  from.setDate(to.getDate() - 30);
-  return {
-    from: formatDateToInput(from),
-    to: formatDateToInput(to),
-  };
-};
-
 export function StudentPerformancePage() {
-  const defaultDates = useMemo(() => getDefaultDateRange(), []);
-  const [fromDate, setFromDate] = useState(defaultDates.from);
-  const [toDate, setToDate] = useState(defaultDates.to);
-  const [appliedFilter, setAppliedFilter] = useState<PerformanceDateFilterState>(defaultDates);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const periodFilter = usePerformancePeriodFilter();
+  const selectedCourseUuid = searchParams.get('course') || '';
 
-  const { data, isLoading, isFetching } = useGetStudentResultsQuery({
-    take: 100,
-    skip: 0,
-    from: appliedFilter.from,
-    to: appliedFilter.to,
+  const { data, isLoading, isFetching, isError } = useGetStudentAnalyticsQuery({
+    from: periodFilter.appliedRange.from,
+    to: periodFilter.appliedRange.to,
+    courseUuid: selectedCourseUuid || undefined,
   });
 
-  const handleApplyFilter = () => {
-    setAppliedFilter({
-      from: fromDate,
-      to: toDate,
-    });
+  const handleSelectCourse = (nextCourseUuid: string) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextCourseUuid) {
+      nextParams.set('course', nextCourseUuid);
+    } else {
+      nextParams.delete('course');
+    }
+    setSearchParams(nextParams, { replace: true });
   };
-
-  const handleReset = () => {
-    const defaults = getDefaultDateRange();
-    setFromDate(defaults.from);
-    setToDate(defaults.to);
-    setAppliedFilter(defaults);
-  };
-
-  const rawResults = data?.results || [];
-
-  // Filter chronologically and ensure results strictly match selected range
-  const filteredResults = useMemo(() => {
-    return rawResults.filter((r) => {
-      if (appliedFilter.from && r.fullDate && r.fullDate < appliedFilter.from) return false;
-      if (appliedFilter.to && r.fullDate && r.fullDate > appliedFilter.to) return false;
-      return true;
-    });
-  }, [rawResults, appliedFilter]);
-
-  const sortedResults = useMemo(() => {
-    return [...filteredResults].sort(
-      (a, b) => new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime(),
-    );
-  }, [filteredResults]);
-
-  const categories = sortedResults.map((r) => r.date);
-  const grades = sortedResults.map((r) => r.grade);
-  const quizTitles = sortedResults.map((r) => r.quizTitle);
-
-  const gradeCounts: Record<string, number> = {};
-  sortedResults.forEach((r) => {
-    const key = `Оцінка ${r.grade}`;
-    gradeCounts[key] = (gradeCounts[key] || 0) + 1;
-  });
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h2 className={styles.title}>
-          Аналітика моєї успішності
-        </h2>
+        <h2 className={styles.title}>Аналітика моєї успішності</h2>
         <p className={styles.subtitle}>
-          Динаміка оцінок та загальний розподіл за результатами тестувань
+          Динаміка оцінок, розподіл за рівнями та статистика за курсами
         </p>
       </div>
 
-      {isLoading ? (
-        <div className={styles.loadingWrapper}>
-          Завантаження графіків успішності...
-        </div>
-      ) : (
-        <div className={styles.chartsGrid}>
-          <StudentProgressChart
-            categories={categories}
-            grades={grades}
-            quizTitles={quizTitles}
-            title="Мій прогрес"
-          />
-
-          <StudentGradeDistributionChart
-            labels={Object.keys(gradeCounts)}
-            series={Object.values(gradeCounts)}
-            title="Розподіл моїх оцінок"
-          />
-        </div>
-      )}
-
-      <div className={styles.filterSection}>
-        <DateFilterBar
-          fromDate={fromDate}
-          toDate={toDate}
-          onFromDateChange={setFromDate}
-          onToDateChange={setToDate}
-          onSubmit={handleApplyFilter}
-          onReset={handleReset}
-          isLoading={isFetching}
-        />
-      </div>
+      <StudentAnalyticsView
+        data={data}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        preset={periodFilter.preset}
+        customFrom={periodFilter.customFrom}
+        customTo={periodFilter.customTo}
+        appliedRange={periodFilter.appliedRange}
+        isCustomInvalid={periodFilter.isCustomInvalid}
+        onSelectPreset={periodFilter.onSelectPreset}
+        onCustomFromChange={periodFilter.onCustomFromChange}
+        onCustomToChange={periodFilter.onCustomToChange}
+        onApplyCustom={periodFilter.onApplyCustom}
+        selectedCourseUuid={selectedCourseUuid}
+        onSelectCourse={handleSelectCourse}
+        backToPath={
+          selectedCourseUuid
+            ? `/student/performance?course=${selectedCourseUuid}`
+            : '/student/performance'
+        }
+        progressTitle="Динаміка моїх оцінок"
+        distributionTitle="Розподіл за рівнями"
+      />
     </div>
   );
 }

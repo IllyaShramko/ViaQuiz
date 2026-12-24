@@ -36,6 +36,13 @@ export {
 } from './review';
 
 export {
+  HostControlsBar,
   ParticipantsSidebar,
+  type HostControlsBarProps,
   type ParticipantsSidebarProps,
 } from './sidebar';
+
+export {
+  PinCodeInput,
+  type PinCodeInputProps,
+} from './join';

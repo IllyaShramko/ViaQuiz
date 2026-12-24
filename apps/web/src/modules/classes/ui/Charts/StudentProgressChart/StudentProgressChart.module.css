@@ -1,74 +1,87 @@
-.chart-card {
-  background: var(--bg-surface, #1a1a26);
-  border: 1px solid var(--border, #2a2a3a);
-  border-radius: 16px;
-  padding: 24px;
+.chartCard {
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  border-radius: 12px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  transition: border-color 0.2s ease;
-  min-height: 410px;
+  min-height: 360px;
 }
 
-.chart-card:hover {
-  border-color: rgba(134, 59, 255, 0.3);
-}
-
-.chart-header {
+.chartHeader {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 16px;
 }
 
-.chart-title {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-primary, #f0f0f5);
+.chartTitle {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-text-primary, #ededed);
   margin: 0;
 }
 
-.chart-subtitle {
-  font-size: 0.85rem;
-  color: var(--text-secondary, #9090a8);
-  margin-top: 4px;
+.chartSubtitle {
+  display: block;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-secondary, #a1a1a6);
+  margin-top: 2px;
 }
 
-.chart-body {
+.chartBody {
   flex: 1;
   width: 100%;
   min-width: 0;
-  min-height: 320px;
+  min-height: 280px;
   display: block;
 }
 
-.chart-body :global(.react-apexcharts) {
+.chartBody :global(.react-apexcharts) {
   width: 100% !important;
   display: block;
 }
 
-.chart-body :global(.apexcharts-canvas) {
+.chartBody :global(.apexcharts-canvas) {
   width: 100% !important;
 }
 
-.chart-body :global(.apexcharts-canvas svg) {
+.chartBody :global(.apexcharts-canvas svg) {
   width: 100% !important;
 }
 
-.empty-chart {
+.emptyChart {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 280px;
-  color: var(--text-muted, #606078);
-  font-size: 0.95rem;
+  min-height: 260px;
+  color: var(--color-text-muted, #85858b);
+  font-size: 14px;
+  line-height: 20px;
   text-align: center;
-  gap: 8px;
+  gap: 12px;
 }
 
-.empty-icon {
-  width: 48px;
-  height: 48px;
-  opacity: 0.5;
+.emptyChart p {
+  margin: 0;
+}
+
+.emptyIconChip {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--color-bg-surface, #232325);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emptyIcon {
+  color: var(--color-text-muted, #85858b);
 }

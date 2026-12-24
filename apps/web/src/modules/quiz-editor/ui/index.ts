@@ -9,6 +9,11 @@ export {
 } from './PublishModal';
 
 export {
+  QuizCoverField,
+  type QuizCoverFieldProps,
+} from './QuizCoverField';
+
+export {
   EditorHeader,
   type EditorHeaderProps,
 } from './EditorHeader';
@@ -63,16 +68,15 @@ export {
 
 export {
   DraftCard,
-  DEFAULT_COVER_GRADIENT,
   type DraftCardProps,
 } from './DraftCard';
-
-export {
-  DraftCreateCard,
-  type DraftCreateCardProps,
-} from './DraftCreateCard';
 
 export {
   DraftsGrid,
   type DraftsGridProps,
 } from './DraftsGrid';
+
+export {
+  DeleteDraftModal,
+  type DeleteDraftModalProps,
+} from './DeleteDraftModal';

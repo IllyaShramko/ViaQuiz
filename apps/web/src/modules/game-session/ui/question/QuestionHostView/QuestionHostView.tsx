@@ -1,8 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ImageLightboxModal } from '../../modals';
 import type { QuestionHostViewProps } from './QuestionHostView.types';
-import timerIcon from '../../../../../assets/icons/timer.svg';
-import nextIcon from '../../../../../assets/icons/next.svg';
 import { KeyboardIcon, ViewEyeIcon, ViewEyeOffIcon } from '../../../../../shared/ui/icons';
 import styles from './QuestionHostView.module.css';
 
@@ -10,45 +8,28 @@ export function QuestionHostView({
 	question,
 	questionIndex,
 	totalQuestions,
-	participants,
-	answeredCount,
-	answeredParticipantIds: _answeredParticipantIds,
-	remainingSeconds,
-	onExtendTime,
-	onSkipQuestion,
-	onKickParticipant: _onKickParticipant,
 }: QuestionHostViewProps) {
 	const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-	const [isAnswerRevealed, setIsAnswerRevealed] = useState<boolean>(false);
+	const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+	const [revealedQuestionKey, setRevealedQuestionKey] = useState<string | null>(null);
 
-	// Reset revealed state on question change
-	useEffect(() => {
-		setIsAnswerRevealed(false);
-	}, [questionIndex, (question as { questionId?: number; id?: number }).questionId, (question as { id?: number }).id]);
+	const handleOpenLightbox = (url?: string | null) => {
+		if (!url) return;
+		setLightboxImage(url);
+		setIsLightboxOpen(true);
+	};
 
-	const variantCount = question.variants?.length || 0;
-	const gridVariantClass =
-		variantCount === 2
-			? styles.variantsGridCount2
-			: variantCount === 3
-				? styles.variantsGridCount3
-				: variantCount > 4
-					? styles.variantsGridColumnMobile
-					: '';
+	const currentKey = `${questionIndex}-${question.questionId ?? ''}`;
+	const isAnswerRevealed = revealedQuestionKey === currentKey;
+
+	const isTypedQuestion =
+		question.type === 'TYPE_ANSWER_V1' || question.type === 'TYPE_ANSWER_V2';
 
 	return (
-		<div className={styles.gameMainContent}>
-			<div className={styles.questionContainer}>
-				{/* Question Card */}
-				<div className={styles.questionHeaderCard}>
-					<div
-						style={{
-							fontSize: '0.9rem',
-							fontWeight: 700,
-							color: 'var(--color-accent, #863bff)',
-							marginBottom: '0.5rem',
-						}}
-					>
+		<div className={styles.stage}>
+			<div className={styles.container}>
+				<div className={styles.questionCard}>
+					<div className={styles.questionCounter}>
 						Запитання {questionIndex + 1} з {totalQuestions}
 					</div>
 
@@ -57,15 +38,14 @@ export function QuestionHostView({
 					{question.media && (
 						<img
 							src={question.media}
-							alt="Question media"
+							alt="Медіа запитання"
 							className={styles.questionMediaImg}
-							onClick={() => setLightboxImage(question.media || null)}
+							onClick={() => handleOpenLightbox(question.media)}
 						/>
 					)}
 				</div>
 
-				{/* Variants Grid / Typed Preview (Host View) */}
-				{question.type === 'TYPE_ANSWER_V1' || question.type === 'TYPE_ANSWER_V2' ? (
+				{isTypedQuestion ? (
 					<div className={styles.typedHostCard}>
 						<div className={styles.typedHostHeader}>
 							<div className={styles.typedHostTypeBadge}>
@@ -82,11 +62,13 @@ export function QuestionHostView({
 								className={`${styles.typedHostRevealBtn} ${
 									isAnswerRevealed ? styles.isRevealed : ''
 								}`}
-								onClick={() => setIsAnswerRevealed((prev) => !prev)}
+								onClick={() =>
+									setRevealedQuestionKey((prev) => (prev === currentKey ? null : currentKey))
+								}
 								title={
 									isAnswerRevealed
 										? 'Приховати правильну відповідь'
-										: 'Показати правильну відповідь (обережно при демонстрації екрана)'
+										: 'Показати правильну відповідь'
 								}
 							>
 								{isAnswerRevealed ? <ViewEyeOffIcon size={16} /> : <ViewEyeIcon size={16} />}
@@ -116,12 +98,12 @@ export function QuestionHostView({
 						)}
 					</div>
 				) : (
-					<div className={`${styles.variantsGrid} ${gridVariantClass}`}>
-						{question.variants.map((v, idx) => (
-							<div key={v.id} className={styles.teacherVariantCard}>
-								<div className={styles.variantBadgeCorner}>{idx + 1}</div>
-								<span className={styles.teacherVariantText}>
-									{v.text || 'Варіант без тексту'}
+					<div className={styles.variantsRow}>
+						{question.variants.map((variant, idx) => (
+							<div key={variant.id} className={styles.variantCard}>
+								<span className={styles.variantBadge}>{idx + 1}</span>
+								<span className={styles.variantText}>
+									{variant.text || 'Варіант без тексту'}
 								</span>
 							</div>
 						))}
@@ -129,58 +111,11 @@ export function QuestionHostView({
 				)}
 			</div>
 
-			{/* Floating Bottom Control Bar (matches old GPTQuiz design) */}
-			<div className={styles.teacherBottomControls}>
-				<div className={styles.bottomTimerSection}>
-					<img src={timerIcon} alt="Timer" className={styles.bottomTimerIcon} />
-					<span className={styles.bottomTimerText}>{remainingSeconds} с</span>
-				</div>
-
-				<div
-					style={{
-						fontSize: '0.8rem',
-						color: '#ccc',
-						fontWeight: 600,
-						textAlign: 'center',
-					}}
-				>
-					Відповіли: {answeredCount} / {participants.length}
-				</div>
-
-				<div className={styles.bottomControlsButtons}>
-					<button
-						type="button"
-						className={styles.bottomControlBtn}
-						onClick={() => onExtendTime(15)}
-						disabled={remainingSeconds >= 900}
-						title={
-							remainingSeconds >= 900
-								? 'Максимальний час досягнуто (900 с)'
-								: undefined
-						}
-					>
-						<div className={styles.bottomControlBtnInner}>
-							<p>+15 сек</p>
-						</div>
-					</button>
-
-					<button
-						type="button"
-						className={styles.bottomControlBtn}
-						onClick={onSkipQuestion}
-						title="Перейти до наступного"
-					>
-						<div className={styles.bottomControlBtnInner}>
-							<img src={nextIcon} alt="Далі" className={styles.bottomNextIcon} />
-						</div>
-					</button>
-				</div>
-			</div>
-
 			<ImageLightboxModal
-				isOpen={!!lightboxImage}
+				isOpen={isLightboxOpen}
 				imageUrl={lightboxImage}
-				onClose={() => setLightboxImage(null)}
+				onClose={() => setIsLightboxOpen(false)}
+				onAfterClose={() => setLightboxImage(null)}
 			/>
 		</div>
 	);

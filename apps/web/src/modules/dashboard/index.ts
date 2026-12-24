@@ -19,7 +19,6 @@ export {
   TeacherQuizzesGrid,
   TeacherEmptyState,
   TeacherPagination,
-  TEACHER_GRADIENTS,
   type TeacherHeroSearchProps,
   type TeacherQuizCardProps,
   type TeacherQuizzesHeaderProps,

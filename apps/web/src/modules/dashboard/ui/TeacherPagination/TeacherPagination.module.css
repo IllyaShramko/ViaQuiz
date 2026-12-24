@@ -4,38 +4,61 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding: 1rem 0;
+  gap: 16px;
+  margin: 0;
+  padding: 16px 0 0;
 }
 
 .teacher-pagination-btn {
-  padding: 0.5rem 1rem;
-  display: flex;
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  background-color: var(--color-bg-surface, #1a1a26);
-  border: 1px solid var(--color-border, #2a2a3a);
-  color: var(--color-text-primary, #f0f0f5);
-  border-radius: var(--radius-md, 0.375rem);
-  font-size: 0.875rem;
+  gap: 8px;
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  color: var(--color-text-primary, #ededed);
+  border-radius: 8px;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
-  transition: all var(--transition-fast, 150ms ease);
+  transition:
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .teacher-pagination-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .teacher-pagination-btn:not(:disabled):hover {
-  background-color: var(--color-bg-hover, #22222e);
-  border-color: var(--color-accent, #863bff);
+  background-color: var(--color-bg-surface, #232325);
+  border-color: var(--vq-hairline-strong, rgba(237, 237, 237, 0.14));
+}
+
+.teacher-pagination-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.teacher-pagination-btn:focus {
+  outline: none;
+}
+
+.teacher-pagination-btn:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }
 
 .teacher-pagination-info {
-  font-size: 0.875rem;
-  color: var(--color-text-muted, #606078);
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary, #a1a1a6);
 }

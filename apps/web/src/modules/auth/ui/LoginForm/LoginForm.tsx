@@ -1,21 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  teacherLoginSchema,
-  studentLoginSchema,
-  type LoginFormProps,
-  type AuthRole,
-  type TeacherLoginFormData,
-  type StudentLoginFormData,
-} from './LoginForm.types';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { WarningIcon } from '../../../../shared';
 import { useLocale } from '../../../../shared/i18n/useLocale';
 import { useLoginMutation } from '../../api/authApi';
 import { useStudentLoginMutation } from '../../../students/api/studentsApi';
 import { useUserContext } from '../../context';
-import { getSafeRedirectUrl } from '../../utils';
+import type { User } from '../../models';
+import { extractApiErrorMessage, getSafeRedirectUrl } from '../../utils';
 import { PasswordInput } from '../PasswordInput';
+import {
+  createStudentLoginSchema,
+  createTeacherLoginSchema,
+  type AuthRole,
+  type LoginFormProps,
+  type StudentLoginFormData,
+  type TeacherLoginFormData,
+} from './LoginForm.types';
 import styles from './LoginForm.module.css';
 
 export function LoginForm({ onSuccess, onError, defaultRole }: LoginFormProps) {
@@ -32,66 +34,74 @@ export function LoginForm({ onSuccess, onError, defaultRole }: LoginFormProps) {
     (!roleParam && !defaultRole && (redirectParam.startsWith('/join') || redirectParam.startsWith('/student')));
 
   const [authRole, setAuthRole] = useState<AuthRole>(shouldDefaultToStudent ? 'student' : 'teacher');
+  const [prevRoleParam, setPrevRoleParam] = useState(roleParam);
   const [serverError, setServerError] = useState<string | null>(null);
   const [studentError, setStudentError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Sync active role tab when URL query parameter changes without triggering an effect cascade
+  if (roleParam !== prevRoleParam) {
+    setPrevRoleParam(roleParam);
     if (roleParam === 'student' || roleParam === 'teacher') {
       setAuthRole(roleParam);
     }
-  }, [roleParam]);
+  }
 
   const [loginTeacher, { isLoading: isTeacherLoading }] = useLoginMutation();
   const [loginStudent, { isLoading: isStudentLoading }] = useStudentLoginMutation();
+
+  const teacherSchema = useMemo(() => createTeacherLoginSchema(t), [t]);
+  const studentSchema = useMemo(() => createStudentLoginSchema(t), [t]);
 
   const {
     register: registerTeacher,
     handleSubmit: handleTeacherSubmit,
     formState: { errors: teacherErrors },
   } = useForm<TeacherLoginFormData>({
-    resolver: zodResolver(teacherLoginSchema),
+    resolver: zodResolver(teacherSchema),
+    mode: 'onTouched',
     defaultValues: { email: '', password: '' },
   });
 
   const {
     register: registerStudent,
     handleSubmit: handleStudentSubmit,
-    watch: watchStudent,
     formState: { errors: studentErrors },
   } = useForm<StudentLoginFormData>({
-    resolver: zodResolver(studentLoginSchema),
+    resolver: zodResolver(studentSchema),
+    mode: 'onTouched',
     defaultValues: { login: '', password: '' },
   });
 
-  const studentLoginValue = watchStudent('login');
-  const studentPasswordValue = watchStudent('password');
+  const handleRoleChange = (nextRole: AuthRole) => {
+    setAuthRole(nextRole);
+    setServerError(null);
+    setStudentError(null);
+  };
 
   const onSubmitTeacher = async (data: TeacherLoginFormData) => {
     try {
       setServerError(null);
       const response = await loginTeacher(data).unwrap();
-      setAuthContext(response.token, { ...response.user, role: 'TEACHER' } as any);
+      const authenticatedUser: User = { ...response.user, role: 'TEACHER' };
+      setAuthContext(response.token, authenticatedUser);
       if (onSuccess) {
         onSuccess();
       } else {
         const targetUrl = getSafeRedirectUrl(searchParams, '/dashboard');
         navigate(targetUrl, { replace: true });
       }
-    } catch (err: any) {
-      let rawMessage =
-        err.data?.error?.message ||
-        err.data?.message ||
-        err.message;
-
+    } catch (err: unknown) {
+      const rawMessage = extractApiErrorMessage(err);
       let message = t('login.error_default');
+
       if (rawMessage) {
-        const lower = String(rawMessage).toLowerCase();
+        const lower = rawMessage.toLowerCase();
         if (lower.includes('invalid email or password') || lower.includes('invalid credentials')) {
-          message = 'Невірний email або пароль';
+          message = t('login.error_invalid_credentials');
         } else if (lower.includes('not found')) {
-          message = 'Користувача з такими даними не знайдено';
+          message = t('login.error_user_not_found');
         } else if (lower.includes('invalid email format') || lower.includes('invalid email')) {
-          message = 'Невірний формат email';
+          message = t('login.error_email_invalid');
         } else {
           message = rawMessage;
         }
@@ -110,7 +120,7 @@ export function LoginForm({ onSuccess, onError, defaultRole }: LoginFormProps) {
         password: data.password.trim(),
       }).unwrap();
 
-      setAuthContext(response.token, {
+      const authenticatedStudent: User = {
         id: response.student.id,
         uuid: response.student.uuid,
         login: response.student.login,
@@ -119,7 +129,9 @@ export function LoginForm({ onSuccess, onError, defaultRole }: LoginFormProps) {
         role: 'STUDENT',
         email: '',
         createdAt: '',
-      } as any);
+        updatedAt: '',
+      };
+      setAuthContext(response.token, authenticatedStudent);
 
       if (onSuccess) {
         onSuccess();
@@ -127,17 +139,14 @@ export function LoginForm({ onSuccess, onError, defaultRole }: LoginFormProps) {
         const targetUrl = getSafeRedirectUrl(searchParams, '/student/dashboard');
         navigate(targetUrl, { replace: true });
       }
-    } catch (err: any) {
-      let rawMessage =
-        err.data?.error?.message ||
-        err.data?.message ||
-        err.message;
+    } catch (err: unknown) {
+      const rawMessage = extractApiErrorMessage(err);
+      let message = t('login.error_student_invalid');
 
-      let message = 'Невірний логін або пароль';
       if (rawMessage) {
-        const lower = String(rawMessage).toLowerCase();
+        const lower = rawMessage.toLowerCase();
         if (lower.includes('not found') || lower.includes('invalid')) {
-          message = 'Невірний логін або пароль';
+          message = t('login.error_student_invalid');
         } else {
           message = rawMessage;
         }
@@ -149,165 +158,168 @@ export function LoginForm({ onSuccess, onError, defaultRole }: LoginFormProps) {
   };
 
   return (
-    <>
-      {/* Role Switcher Tabs */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '8px',
-          background: 'var(--bg-surface, #1a1a26)',
-          padding: '4px',
-          borderRadius: '12px',
-          marginBottom: '20px',
-          border: '1px solid var(--border, #2a2a3a)',
-        }}
-      >
+    <div className={styles.wrapper}>
+      <div className={styles.roleSwitch} role="tablist" aria-label={t('login.role_switcher_label')}>
         <button
           type="button"
-          onClick={() => {
-            setAuthRole('teacher');
-            setServerError(null);
-          }}
-          style={{
-            background: authRole === 'teacher' ? 'var(--accent, #863bff)' : 'transparent',
-            color: authRole === 'teacher' ? '#fff' : 'var(--text-secondary, #9090a8)',
-            border: 'none',
-            padding: '8px',
-            borderRadius: '8px',
-            fontWeight: 700,
-            fontSize: '0.9rem',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
+          role="tab"
+          aria-selected={authRole === 'teacher'}
+          className={`${styles.roleTab} ${authRole === 'teacher' ? styles.roleTabActive : ''}`}
+          onClick={() => handleRoleChange('teacher')}
         >
-          Вчитель
+          {t('login.role_teacher')}
         </button>
         <button
           type="button"
-          onClick={() => {
-            setAuthRole('student');
-            setStudentError(null);
-          }}
-          style={{
-            background: authRole === 'student' ? 'var(--accent, #863bff)' : 'transparent',
-            color: authRole === 'student' ? '#fff' : 'var(--text-secondary, #9090a8)',
-            border: 'none',
-            padding: '8px',
-            borderRadius: '8px',
-            fontWeight: 700,
-            fontSize: '0.9rem',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
+          role="tab"
+          aria-selected={authRole === 'student'}
+          className={`${styles.roleTab} ${authRole === 'student' ? styles.roleTabActive : ''}`}
+          onClick={() => handleRoleChange('student')}
         >
-          Учень
+          {t('login.role_student')}
         </button>
       </div>
 
       {authRole === 'teacher' ? (
-        <>
-          {serverError && <div className={styles['auth-error']}>{serverError}</div>}
-
-          <form className={styles['auth-form']} onSubmit={handleTeacherSubmit(onSubmitTeacher)}>
-            <div className="input-group">
-              <label className="input-label" htmlFor="email">
-                {t('login.email_label')}
-              </label>
-              <input
-                id="email"
-                type="text"
-                className={`input-field ${teacherErrors.email ? 'input--error' : ''}`}
-                placeholder={t('login.email_placeholder')}
-                {...registerTeacher('email')}
-              />
-              {teacherErrors.email && (
-                <span className="input-error">{teacherErrors.email.message}</span>
-              )}
+        <form
+          className={styles.form}
+          onSubmit={handleTeacherSubmit(onSubmitTeacher)}
+          noValidate
+        >
+          {serverError && (
+            <div className={styles.errorBanner} role="alert">
+              <WarningIcon size={16} className={styles.errorIcon} aria-hidden="true" />
+              <span>{serverError}</span>
             </div>
+          )}
 
-            <div className="input-group">
-              <label className="input-label" htmlFor="password">
-                {t('login.password_label')}
-              </label>
-              <PasswordInput
-                id="password"
-                placeholder={t('login.password_placeholder')}
-                registration={registerTeacher('password')}
-                error={teacherErrors.password?.message}
-                showPasswordLabel={t('login.show_password')}
-                hidePasswordLabel={t('login.hide_password')}
-              />
-              {teacherErrors.password && (
-                <span className="input-error">{teacherErrors.password.message}</span>
-              )}
-            </div>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="teacher-email">
+              {t('login.email_label')}
+            </label>
+            <input
+              id="teacher-email"
+              type="email"
+              inputMode="email"
+              autoComplete="username"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              enterKeyHint="next"
+              required
+              aria-invalid={Boolean(teacherErrors.email)}
+              aria-describedby={teacherErrors.email ? 'teacher-email-error' : undefined}
+              className={`${styles.input} ${teacherErrors.email ? styles.inputError : ''}`}
+              placeholder={t('login.email_placeholder')}
+              {...registerTeacher('email')}
+            />
+            {teacherErrors.email && (
+              <span id="teacher-email-error" className={styles.fieldError}>
+                {teacherErrors.email.message}
+              </span>
+            )}
+          </div>
 
-            <Link to="#" className={`${styles['forgot-password']} ${styles['disabled']}`} onClick={(e) => e.preventDefault()}>
-              {t('login.forgot_password')}
-            </Link>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="teacher-password">
+              {t('login.password_label')}
+            </label>
+            <PasswordInput
+              id="teacher-password"
+              autoComplete="current-password"
+              enterKeyHint="done"
+              required
+              ariaDescribedBy={teacherErrors.password ? 'teacher-password-error' : undefined}
+              placeholder={t('login.password_placeholder')}
+              registration={registerTeacher('password')}
+              error={teacherErrors.password?.message}
+              showPasswordLabel={t('login.show_password')}
+              hidePasswordLabel={t('login.hide_password')}
+            />
+            {teacherErrors.password && (
+              <span id="teacher-password-error" className={styles.fieldError}>
+                {teacherErrors.password.message}
+              </span>
+            )}
+          </div>
 
-            <button
-              type="submit"
-              className={styles['auth-submit-btn']}
-              disabled={isTeacherLoading}
-            >
-              {isTeacherLoading ? t('login.submitting') : t('login.submit')}
-            </button>
-          </form>
-        </>
+          <button type="submit" className={styles.submitBtn} disabled={isTeacherLoading}>
+            {isTeacherLoading ? t('login.submitting') : t('login.submit')}
+          </button>
+        </form>
       ) : (
-        <>
-          {studentError && <div className={styles['auth-error']}>{studentError}</div>}
-
-          <form className={styles['auth-form']} onSubmit={handleStudentSubmit(onSubmitStudent)}>
-            <div className="input-group">
-              <label className="input-label" htmlFor="student-login-input">
-                Логін учня
-              </label>
-              <input
-                id="student-login-input"
-                type="text"
-                className={`input-field ${studentErrors.login ? 'input--error' : ''}`}
-                placeholder="Введіть логін учня"
-                {...registerStudent('login')}
-              />
-              {studentErrors.login && (
-                <span className="input-error">{studentErrors.login.message}</span>
-              )}
+        <form
+          className={styles.form}
+          onSubmit={handleStudentSubmit(onSubmitStudent)}
+          noValidate
+        >
+          {studentError && (
+            <div className={styles.errorBanner} role="alert">
+              <WarningIcon size={16} className={styles.errorIcon} aria-hidden="true" />
+              <span>{studentError}</span>
             </div>
+          )}
 
-            <div className="input-group">
-              <label className="input-label" htmlFor="student-password-input">
-                Пароль
-              </label>
-              <PasswordInput
-                id="student-password-input"
-                placeholder="Пароль, наданий вчителем"
-                registration={registerStudent('password')}
-                error={studentErrors.password?.message}
-                showPasswordLabel={t('login.show_password')}
-                hidePasswordLabel={t('login.hide_password')}
-              />
-              {studentErrors.password && (
-                <span className="input-error">{studentErrors.password.message}</span>
-              )}
-            </div>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="student-login">
+              {t('login.student_login_label')}
+            </label>
+            <input
+              id="student-login"
+              type="text"
+              autoComplete="username"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              enterKeyHint="next"
+              required
+              aria-invalid={Boolean(studentErrors.login)}
+              aria-describedby={studentErrors.login ? 'student-login-error' : undefined}
+              className={`${styles.input} ${studentErrors.login ? styles.inputError : ''}`}
+              placeholder={t('login.student_login_placeholder')}
+              {...registerStudent('login')}
+            />
+            {studentErrors.login && (
+              <span id="student-login-error" className={styles.fieldError}>
+                {studentErrors.login.message}
+              </span>
+            )}
+          </div>
 
-            <span style={{ fontSize: '0.8rem', color: '#9090a8', marginTop: '-6px' }}>
-              * Якщо ви забули пароль, зверніться до вашого вчителя для його оновлення
-            </span>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="student-password">
+              {t('login.password_label')}
+            </label>
+            <PasswordInput
+              id="student-password"
+              autoComplete="current-password"
+              enterKeyHint="done"
+              required
+              ariaDescribedBy={
+                studentErrors.password ? 'student-password-error' : 'student-password-hint'
+              }
+              placeholder={t('login.student_password_placeholder')}
+              registration={registerStudent('password')}
+              error={studentErrors.password?.message}
+              showPasswordLabel={t('login.show_password')}
+              hidePasswordLabel={t('login.hide_password')}
+            />
+            {studentErrors.password ? (
+              <span id="student-password-error" className={styles.fieldError}>
+                {studentErrors.password.message}
+              </span>
+            ) : (
+              <p id="student-password-hint" className={styles.fieldHint}>
+                {t('login.student_password_hint')}
+              </p>
+            )}
+          </div>
 
-            <button
-              type="submit"
-              className={styles['auth-submit-btn']}
-              disabled={isStudentLoading || !studentLoginValue?.trim() || !studentPasswordValue?.trim()}
-            >
-              {isStudentLoading ? 'Вхід...' : 'Увійти як учень'}
-            </button>
-          </form>
-        </>
+          <button type="submit" className={styles.submitBtn} disabled={isStudentLoading}>
+            {isStudentLoading ? t('login.student_submitting') : t('login.student_submit')}
+          </button>
+        </form>
       )}
-    </>
+    </div>
   );
 }

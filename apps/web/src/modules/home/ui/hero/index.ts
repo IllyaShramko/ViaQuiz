@@ -1,4 +1,3 @@
-export { HeroSection } from './HeroSection';
-export type { HeroSectionProps } from './HeroSection.types';
-export { HeroCodeForm } from './HeroCodeForm';
-export type { HeroCodeFormProps } from './HeroCodeForm.types';
+export { HeroSection, type HeroSectionProps } from './HeroSection';
+export { HeroCodeForm, type HeroCodeFormProps } from './HeroCodeForm';
+export { HeroPreview } from './HeroPreview';

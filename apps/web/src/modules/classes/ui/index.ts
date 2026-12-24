@@ -1,4 +1,24 @@
 export {
+  PlusLineIcon,
+  ArrowLeftLineIcon,
+  ArrowRightLineIcon,
+  ChevronRightLineIcon,
+  CopyLineIcon,
+  CheckLineIcon,
+  LockLineIcon,
+  TrashLineIcon,
+  MoreHorizontalLineIcon,
+  BarChartLineIcon,
+  UserPlusLineIcon,
+  HourglassLineIcon,
+  BellLineIcon,
+  MailLineIcon,
+  WarningLineIcon,
+  RefreshLineIcon,
+  UsersLineIcon,
+} from './classesIcons';
+
+export {
   AddStudentModal,
   type AddStudentModalProps,
 } from './AddStudentModal';
@@ -56,6 +76,14 @@ export {
 } from './Charts';
 
 export {
+  PerformanceOverview,
+  usePerformancePeriodFilter,
+  type PerformanceOverviewProps,
+  type PerformancePeriodPreset,
+  type PerformanceDateRange,
+} from './PerformanceOverview';
+
+export {
   CourseHeader,
   CourseTabs,
   CourseStudentsTab,
@@ -66,6 +94,19 @@ export {
   type CourseTabsProps,
   type CourseTabType,
   type CourseStudentsTabProps,
+  type CoursePerformanceTabProps,
   type CourseHistoryTabProps,
   type CourseInstructorCardProps,
 } from './CourseDetails';
+
+export {
+  ClassTabs,
+  ClassStudentsTab,
+  ClassCoursesTab,
+  ClassPerformanceTab,
+  type ClassTabsProps,
+  type ClassTabType,
+  type ClassStudentsTabProps,
+  type ClassCoursesTabProps,
+  type ClassPerformanceTabProps,
+} from './ClassDetails';

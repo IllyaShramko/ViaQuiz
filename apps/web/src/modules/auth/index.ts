@@ -29,6 +29,7 @@ export type {
 } from './models';
 export {
   AuthCard,
+  AuthLayout,
   LoginForm,
   PasswordInput,
   VerificationCodeInput,

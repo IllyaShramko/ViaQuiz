@@ -1,3 +1,4 @@
+import type { InputHTMLAttributes } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 
 export interface PasswordInputProps {
@@ -8,4 +9,8 @@ export interface PasswordInputProps {
   showPasswordLabel?: string;
   hidePasswordLabel?: string;
   disabled?: boolean;
+  autoComplete?: string;
+  enterKeyHint?: InputHTMLAttributes<HTMLInputElement>['enterKeyHint'];
+  required?: boolean;
+  ariaDescribedBy?: string;
 }

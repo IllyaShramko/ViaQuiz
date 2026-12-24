@@ -12,6 +12,7 @@ export const libraryApi = baseApi.injectEndpoints({
         const queryParams = new URLSearchParams();
         if (params?.page) queryParams.set('page', String(params.page));
         if (params?.limit) queryParams.set('limit', String(params.limit));
+        if (params?.isDraft !== undefined) queryParams.set('isDraft', String(params.isDraft));
         if (params?.search) queryParams.set('search', params.search);
         if (params?.sortBy) queryParams.set('sortBy', params.sortBy);
         if (params?.sortOrder) queryParams.set('sortOrder', params.sortOrder);
@@ -54,10 +55,7 @@ export const libraryApi = baseApi.injectEndpoints({
         url: `/quizzes/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: [
-        { type: 'Quiz', id: 'MY_LIST' },
-        { type: 'Quiz', id: 'LIKED_LIST' },
-      ],
+      invalidatesTags: ['Quiz'],
     }),
 
     toggleLibraryLike: builder.mutation<{ isLiked: boolean; likesCount: number }, string>({

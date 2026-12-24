@@ -1,131 +1,170 @@
 .card {
-  background: var(--color-bg-surface, #1a1a26);
-  border: 1px solid var(--color-border, #2a2a3a);
-  border-radius: var(--radius-xl, 0.75rem);
-  padding: 1.25rem 1.5rem;
+  background-color: var(--color-bg-elevated, #19191b);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  border-radius: 12px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.25rem;
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: hidden;
+  gap: 16px;
+  transition:
+    background-color 160ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 160ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .card:hover {
-  border-color: rgba(134, 59, 255, 0.4);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  background-color: #1f1f22;
+  border-color: var(--vq-hairline-strong, rgba(237, 237, 237, 0.14));
 }
 
-.topRow {
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.titleRow {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
-}
-
-.courseHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  gap: 12px;
 }
 
 .courseName {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-text-primary, #ededed);
   margin: 0;
 }
 
-.classBadge {
+.classTag {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  color: var(--color-accent, #863bff);
-  background: rgba(134, 59, 255, 0.1);
-  padding: 2px 8px;
+  padding: 4px 8px;
   border-radius: 6px;
-  width: fit-content;
-  margin-top: 4px;
+  background-color: var(--color-bg-surface, #232325);
+  border: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  color: var(--color-text-secondary, #a1a1a6);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-secondary, #a1a1a6);
+  font-variant-numeric: tabular-nums;
+}
+
+.metaStrong {
+  font-family: var(--vq-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+  color: var(--color-text-primary, #ededed);
+  font-weight: 500;
+}
+
+.metaDot {
+  color: var(--color-text-muted, #85858b);
 }
 
 .curatorText {
-  font-size: 0.825rem;
-  color: var(--color-text-secondary, #9090a8);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-muted, #85858b);
 }
 
 .curatorHighlight {
-  color: #fff;
-  font-weight: 600;
-}
-
-.statsRow {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--color-bg-elevated, #12121a);
-  border: 1px solid var(--color-border, #2a2a3a);
-  border-radius: var(--radius-lg, 0.5rem);
-}
-
-.statItem {
-  display: flex;
-  flex-direction: column;
-}
-
-.statLabel {
-  font-size: 0.75rem;
-  color: var(--color-text-muted, #606078);
-  text-transform: uppercase;
-  font-weight: 600;
-}
-
-.statValue {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #fff;
+  color: var(--color-text-secondary, #a1a1a6);
+  font-weight: 500;
 }
 
 .footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid var(--color-border, #2a2a3a);
-  padding-top: 0.85rem;
+  gap: 12px;
+  border-top: 1px solid var(--color-border, rgba(237, 237, 237, 0.08));
+  padding-top: 12px;
   margin-top: auto;
 }
 
 .viewLink {
-  color: var(--color-accent, #863bff);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  transition: all 0.2s ease;
+  gap: 8px;
+  color: var(--color-text-primary, #ededed);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  border-radius: 4px;
+  transition: color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.viewLinkArrow {
+  color: var(--color-text-muted, #85858b);
+  transition:
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .viewLink:hover {
-  color: #a78bfa;
-  gap: 0.55rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.viewLink:hover .viewLinkArrow {
+  color: var(--color-text-primary, #ededed);
+  transform: translateX(2px);
+}
+
+.viewLink:focus {
+  outline: none;
+}
+
+.viewLink:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }
 
 .leaveButton {
   background: transparent;
-  border: none;
-  color: var(--color-text-muted, #606078);
-  font-size: 0.8rem;
-  cursor: pointer;
-  padding: 4px 8px;
+  border: 1px solid transparent;
+  color: var(--color-text-muted, #85858b);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  height: 28px;
+  padding: 0 8px;
   border-radius: 6px;
-  transition: all 0.2s ease;
+  cursor: pointer;
+  transition:
+    color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 150ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 120ms var(--vq-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .leaveButton:hover {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-error, #e5484d);
+  background-color: rgba(229, 72, 77, 0.12);
+}
+
+.leaveButton:active {
+  transform: scale(0.98);
+}
+
+.leaveButton:focus {
+  outline: none;
+}
+
+.leaveButton:focus-visible {
+  outline: 2px solid var(--color-accent, #863bff);
+  outline-offset: 2px;
 }

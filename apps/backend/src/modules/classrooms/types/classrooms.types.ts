@@ -1,4 +1,4 @@
-import type { Classroom, Course, Student, CourseInvitation, CourseInvitationStatus, Prisma } from "../../../generated/prisma";
+import type { Prisma } from "../../../generated/prisma";
 import type { z } from "zod";
 import type {
 	createClassroomSchema,
@@ -46,7 +46,6 @@ export type AssignedCourseSummary = {
 		id: number;
 		uuid: string;
 		name: string;
-		code: string | null;
 	};
 	creator: {
 		id: number;
@@ -184,7 +183,6 @@ export type StudentWithGlobalClassroom = Prisma.StudentGetPayload<{
 				id: true;
 				uuid: true;
 				name: true;
-				code: true;
 				teacherId: true;
 			};
 		};
@@ -198,7 +196,6 @@ export type StudentWithDetails = Prisma.StudentGetPayload<{
 				id: true;
 				uuid: true;
 				name: true;
-				code: true;
 				teacherId: true;
 				teacher: {
 					select: {
@@ -242,7 +239,6 @@ export type CourseWithDetails = Prisma.CourseGetPayload<{
 				id: true;
 				uuid: true;
 				name: true;
-				code: true;
 			};
 		};
 		creator: {
@@ -385,56 +381,40 @@ export interface ResetStudentPasswordResult {
 	newPassword: string;
 }
 
-export interface StudentAnalyticsHistoryItem {
-	id: number;
-	uuid: string;
-	date: string;
-	fullDate: string;
-	joinTime: string;
-	joinedAt: Date | string;
-	score: number;
-	grade: number;
-	correctAnswersCount: number;
-	totalQuestionsCount: number;
-	quizTitle: string;
-	quizCoverImage: string | null;
-	courseName: string;
+export interface StudentAnalyticsFilterDTO extends DateFilterDTO {
+	courseUuid?: string | undefined;
 }
 
-export interface StudentAnalyticsResponse {
-	student: {
-		id: number;
-		uuid: string;
-		firstName: string;
-		lastName: string;
-		login: string;
-		classroomName: string;
-		classroomId: number;
-		classroomUuid: string;
-		courses: Array<{
-			id: number;
-			uuid: string;
-			name: string;
-		}>;
+export type {
+	StudentAnalyticsHistoryItemDto as StudentAnalyticsHistoryItem,
+	StudentAnalyticsDto as StudentAnalyticsResponse,
+} from "@viaquiz/shared-types";
+
+export type RawClassroomQuizResult = Prisma.ParticipantGetPayload<{
+	include: {
+		result: true;
 	};
-	stats: {
-		totalTests: number;
+}>;
+
+export interface ClassroomPerformanceStudentItem {
+	uuid: string;
+	firstName: string;
+	lastName: string;
+	login: string;
+	passedTests: number;
+	averageGrade: number;
+	accuracyPercentage: number;
+}
+
+export interface ClassroomPerformanceResponse {
+	summary: {
+		totalStudents: number;
+		activeStudents: number;
+		totalPassedTests: number;
 		averageGrade: number;
 		accuracyPercentage: number;
-		totalCorrectAnswers: number;
-		totalQuestions: number;
+		totalCourses: number;
+		totalSessions: number;
 	};
-	charts: {
-		progress: {
-			categories: string[];
-			grades: number[];
-			scores: number[];
-			quizTitles: string[];
-		};
-		distribution: {
-			labels: string[];
-			series: number[];
-		};
-	};
-	history: StudentAnalyticsHistoryItem[];
+	students: ClassroomPerformanceStudentItem[];
 }

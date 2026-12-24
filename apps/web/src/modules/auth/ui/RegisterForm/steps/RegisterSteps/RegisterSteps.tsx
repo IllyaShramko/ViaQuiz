@@ -1,6 +1,5 @@
-import type { RegisterStepsProps } from './RegisterSteps.types';
 import { useLocale } from '../../../../../../shared/i18n/useLocale';
-import { CheckIcon } from '../../../../../../shared';
+import type { RegisterStepsProps } from './RegisterSteps.types';
 import styles from './RegisterSteps.module.css';
 
 export function RegisterSteps({ currentStep }: RegisterStepsProps) {
@@ -12,28 +11,48 @@ export function RegisterSteps({ currentStep }: RegisterStepsProps) {
     t('register.step_verification'),
   ];
 
-  return (
-    <div className={styles['register-steps-container']} style={{ marginBottom: '32px' }}>
-      {[0, 1, 2].map((step) => {
-        const isActive = currentStep === step;
-        const isCompleted = currentStep > step;
-        const isUpcoming = currentStep < step;
+  const activeLabel = labels[currentStep] ?? labels[0];
 
-        return (
-          <div key={step} className={styles['register-step-wrapper']}>
-            <div
-              className={`${styles['register-step']} ${isActive ? styles['register-step--active'] : ''} ${
-                isCompleted ? styles['register-step--completed'] : ''
-              } ${isUpcoming ? styles['register-step--upcoming'] : ''}`}
-            >
-              <div className={styles['register-step__number']}>
-                {isCompleted ? <CheckIcon size={18} /> : step + 1}
-              </div>
-              <div className={styles['register-step__label']}>{labels[step]}</div>
+  return (
+    <div className={styles.stepper} aria-label={`${currentStep + 1} / ${labels.length}: ${activeLabel}`}>
+      <div className={styles.metaRow}>
+        <span className={styles.counter}>
+          {String(currentStep + 1).padStart(2, '0')} / {String(labels.length).padStart(2, '0')}
+        </span>
+        <span className={styles.activeTitle}>{activeLabel}</span>
+      </div>
+
+      <div className={styles.bars}>
+        {labels.map((label, step) => {
+          const isCompleted = currentStep > step;
+          const isActive = currentStep === step;
+
+          return (
+            <div key={label} className={styles.segment} aria-current={isActive ? 'step' : undefined}>
+              <div
+                className={[
+                  styles.bar,
+                  isCompleted ? styles.barCompleted : '',
+                  isActive ? styles.barActive : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+              <span
+                className={[
+                  styles.segmentLabel,
+                  isCompleted ? styles.segmentLabelCompleted : '',
+                  isActive ? styles.segmentLabelActive : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                {String(step + 1).padStart(2, '0')} {label}
+              </span>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
